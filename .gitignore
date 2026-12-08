@@ -34,8 +34,9 @@ frontend/.vite/
 *.tsbuildinfo
 npm-debug.log*
 
-# Playwright / Test artifacts
-test-results/
+# Playwright / Test artifacts (keep evidence/test-results/ tracked)
+/test-results/
+/frontend/test-results/
 playwright-report/
 blob-report/
 
