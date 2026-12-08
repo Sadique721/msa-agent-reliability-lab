@@ -9,6 +9,7 @@ All notable changes to **MSA Agent Reliability Lab** are documented in this file
 - **Non-Repetitive Layouts Across All 8 Pages:** Customized every route (`Overview`, 3-stage `Feasibility Gate`, split-waterfall `Loop Monitor`, stacked precedence pyramid `Instruction Vault`, 12-tile outcome matrix `Evaluation Studio`, unified `Execution History`, export-plate `Evidence Center`, swatch-preview `Settings`).
 
 ### Added
+- **Enterprise Documentation & Challenge Governance Pack:** Upgraded [README.md](README.md) and [AGENTS.md](AGENTS.md) with Mermaid diagrams, Build with Codex 8-stage provenance and rubric mapping, Local & Online OmniRoute + MSA Ecosystem specs, `.gemini` agent/skill/MCP registry (`273`/`275`/`7`), and `ashishpatel26/500-AI-Agents-Projects` framework reference integration.
 - **Design Exploration & Dual Review Evidence Pack:** Added 3 standalone concepts in `frontend/design-explorations/`, [RADICAL_DESIGN_RESEARCH.md](docs/RADICAL_DESIGN_RESEARCH.md), [RADICAL_DESIGN_CONCEPTS.md](docs/RADICAL_DESIGN_CONCEPTS.md), [RADICAL_UI_IMPLEMENTATION.md](docs/RADICAL_UI_IMPLEMENTATION.md), [RADICAL_UI_VERIFICATION.md](docs/RADICAL_UI_VERIFICATION.md), [RADICAL_UI_LIMITATIONS.md](docs/RADICAL_UI_LIMITATIONS.md), and 22 PNG screenshots under `evidence/ui-ux-radical/`.
 
 ## [0.2.0] - 2026-12-08

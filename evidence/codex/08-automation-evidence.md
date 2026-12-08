@@ -11,4 +11,4 @@
   2. [scheduled-reliability-regression.yml](../../.github/workflows/scheduled-reliability-regression.yml) — Runs weekly (`cron: "0 3 * * 1"`) and via `workflow_dispatch`:
      - Uses deterministic safe fixtures only (`test_evaluation_engine.py` + `scripts/run_baseline.py`)
      - Exposes zero secrets and never modifies or deploys production systems
-- **Remote CI Status:** `NOT_IMPLEMENTED` remotely yet (will execute on GitHub Actions once user approves `git push`).
+- **Remote CI Status:** Triggered on `push` to `https://github.com/Sadique721/msa-agent-reliability-lab` (`main`) via `.github/workflows/ci.yml`; weekly deterministic regression runs automatically via `.github/workflows/scheduled-reliability-regression.yml`.
