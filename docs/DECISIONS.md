@@ -1,0 +1,21 @@
+# Architectural & Engineering Decisions (`DECISIONS.md`)
+
+## ADR-001: Modular Monolith Over Microservices
+- **Decision:** Build backend as a single FastAPI modular monolith (`backend/app/`) with separated module boundaries (`instructions/`, `reliability/`, `agents/`, `repositories/`, `services/`).
+- **Rationale:** Local discovery measured `2.63 GB` free RAM on a 16 GB laptop (`15.4 GB` total). Single-process FastAPI + SQLite avoids inter-process memory overhead and removes Docker dependency.
+
+## ADR-002: Deterministic Rules Authority + Optional LLM Adapter
+- **Decision:** Safety gates, instruction conflict resolution, loop termination, and deterministic evaluation scoring are implemented in pure Python deterministic logic. Local/routed Ollama HTTP models act only as optional assistants/subjects and are never sole authority.
+- **Rationale:** Discovery showed native `ollama.exe` / port `11434` is not installed; `127.0.0.1:11435` runs an Ollama-compatible shim with `size: 0` entries. Deterministic engines guarantee offline reliability and zero paid API dependency.
+
+## ADR-003: Zero-Extra-Install SQLite Versioned Migration Runner
+- **Decision:** Use SQLAlchemy 2.1 (`sqlite:///...` with WAL mode and `PRAGMA foreign_keys=ON`) paired with an idempotent SQL migration runner (`schema_migrations` tracking checksum + version) over numbered `.sql` files in `backend/app/persistence/migrations/`.
+- **Rationale:** `alembic` is not globally installed (`python -m pip list`), while `SQLAlchemy 2.1.5` and `sqlite3 3.50.4` are pre-installed. Numbered SQL migrations avoid unapproved global package installations while keeping schema upgrades deterministic, inspectable, and testable.
+
+## ADR-004: Active Workspace Path Mapping
+- **Decision:** Build inside active workspace `D:\GitHub\MSA Agent Reliability Lab` and map git remote (when approved) to `https://github.com/Sadique721/msa-agent-reliability-lab.git`.
+- **Rationale:** Avoids creating orphaned directories outside the active Antigravity workspace.
+
+## ADR-005: Non-Destructive Port Allocation & Google Stitch Design Tokens
+- **Decision:** Backend/frontend scripts probe ports dynamically (`port + 1`, `port + 2`, ...) and never terminate pre-existing processes. Frontend UI uses Google Stitch v1.0 dark tokens (`#0b0f19`, `#111827`, `#38bdf8`, `#10b981`, `#f59e0b`, `#ef4444`).
+- **Rationale:** Protects running local services (e.g., `127.0.0.1:11435`) and satisfies project visual governance.
