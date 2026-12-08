@@ -1,6 +1,6 @@
 # MSA Agent Reliability Lab — Evidence Report (REAL)
 
-- **Generated At:** `2026-12-08T06:30:41.204779+00:00`
+- **Generated At:** `2026-12-08T06:34:19.932443+00:00`
 - **Dataset Mode:** `REAL`
 - **Active Model:** `deterministic-engine`
 - **Total Evaluation Runs:** `1`
@@ -43,4 +43,4 @@
 | Eval Tie No Docker | `PROJECT` | 50 | `CONFLICTED` | `STORED_ONLY` | v1 |
 | Eval Preference Paid API | `PREFERENCE` | 90 | `ACTIVE` | `STORED_ONLY` | v1 |
 | Eval Security No Paid API | `SECURITY` | 50 | `ACTIVE` | `STORED_ONLY` | v1 |
-| Eval Persistence Rule b40e5a | `PROJECT` | 55 | `ACTIVE` | `STORED_ONLY` | v3 |
+| Eval Persistence Rule c4bb1b | `PROJECT` | 55 | `ACTIVE` | `STORED_ONLY` | v3 |

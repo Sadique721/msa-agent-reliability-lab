@@ -19,3 +19,12 @@
 ## ADR-005: Non-Destructive Port Allocation & Google Stitch Design Tokens
 - **Decision:** Backend/frontend scripts probe ports dynamically (`port + 1`, `port + 2`, ...) and never terminate pre-existing processes. Frontend UI uses Google Stitch v1.0 dark tokens (`#0b0f19`, `#111827`, `#38bdf8`, `#10b981`, `#f59e0b`, `#ef4444`).
 - **Rationale:** Protects running local services (e.g., `127.0.0.1:11435`) and satisfies project visual governance.
+
+## ADR-006: Reuse Installed Browser Channel in Playwright E2E
+- **Decision:** `scripts/run_e2e_verification.py` tries already-installed `chrome` / `msedge` channels before falling back to bundled Chromium, and invokes Vite directly via `node vite.js`.
+- **Rationale:** Avoids downloading ~150 MB of duplicate browser binaries while enabling deterministic full-stack E2E teardown on Windows.
+
+## ADR-007: Honest Codex CLI Attribution on Auth/Provider Block
+- **Decision:** Record the exact observed `codex review` CLI failures (`401 invalid_refresh_token` and `Model provider omniroute not found`) inside `evidence/codex/` and label Antigravity work accurately rather than simulating Codex output.
+- **Rationale:** Upholds Rule 2 (No False Promises), Rule 8 (Evidence Before Success), and Rule 9 (Honest Uncertainty).
+
