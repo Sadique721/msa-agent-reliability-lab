@@ -1,13 +1,12 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
+  BenchmarkRingChart,
   EmptyState,
-  EvaluationRadialChart,
-  EvidenceCard,
-  PageHeader,
-  SpectrumBarGauge,
+  ModuleMasthead,
+  SignalBarGauge,
   StatusBadge,
   TrustTierBadge,
-} from "../components/ObservatoryUi";
+} from "../components/StudioUi";
 import type { DatasetMode, EvaluationRun, EvaluationScenario } from "../types/api";
 
 export function EvaluationStudioPage({
@@ -26,259 +25,233 @@ export function EvaluationStudioPage({
   const [suiteName, setSuiteName] = useState("core-12-reliability-suite");
   const [repeatCount, setRepeatCount] = useState(1);
   const [baselineId, setBaselineId] = useState("");
-  const [useLlmJudge, setUseLlmJudge] = useState(false);
-  const [judgeModel, setJudgeModel] = useState("qwen2.5:7b-instruct");
-  const [filterOutcome, setFilterOutcome] = useState<"ALL" | "PASS" | "FAIL">("ALL");
+  const [llmEnabled, setLlmEnabled] = useState(false);
+  const [outcomeFilter, setOutcomeFilter] = useState<"ALL" | "PASS" | "FAIL">("ALL");
 
   const latest = evalRuns[0] ?? null;
 
-  async function handleRun() {
+  async function handleRun(e: FormEvent) {
+    e.preventDefault();
     await onRunSuite({
       suite_name: suiteName,
-      model_name: useLlmJudge ? `deterministic+${judgeModel}` : "deterministic-engine",
-      provider_mode: useLlmJudge ? "HYBRID" : "DETERMINISTIC",
       repeat_count: repeatCount,
       baseline_run_id: baselineId || null,
-      use_optional_llm_judge: useLlmJudge,
-      judge_model: useLlmJudge ? judgeModel : null,
+      llm_judged_enabled: llmEnabled,
       dataset_mode: mode,
     });
   }
 
-  const visibleResults =
-    latest?.results.filter((r) =>
-      filterOutcome === "ALL" ? true : filterOutcome === "PASS" ? r.passed : !r.passed
-    ) ?? [];
+  const results = (latest?.results ?? []).filter((r) => {
+    if (outcomeFilter === "PASS") return r.passed;
+    if (outcomeFilter === "FAIL") return !r.passed;
+    return true;
+  });
+
+  const detCount = latest?.results.length ?? 0;
+  const detPassedCount = latest?.results.filter((r) => r.passed).length ?? 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <PageHeader
-        section="Evaluation Studio"
-        title="Module D — Reliability Evaluation Studio"
-        subtitle="Executes 12 reproducible reliability categories while isolating deterministic verification from optional LLM-judged scoring."
+    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+      <ModuleMasthead
+        moduleTag="MODULE D // 12-CATEGORY BENCHMARK CONSOLE"
+        accentTone="lime"
+        title="Reproducible Engineering"
+        emphasis="Score Matrix."
+        subtitle="Deterministic verification vs optional LLM-judged evaluation kept strictly isolated so unexecuted model scores are never forged."
       />
 
-      <EvidenceCard
-        title="Benchmark Suite Configurator"
-        subtitle="Compare repeated runs against a saved baseline to surface regressions deterministically."
-      >
-        <div className="stat-grid" style={{ marginBottom: "14px" }}>
-          <div>
-            <label className="field-label" htmlFor="eval-suite">
-              Suite Name
-            </label>
-            <input
-              id="eval-suite"
-              className="input"
-              value={suiteName}
-              onChange={(e) => setSuiteName(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="eval-repeat">
-              Repeat Count (1-5)
-            </label>
-            <input
-              id="eval-repeat"
-              type="number"
-              min={1}
-              max={5}
-              className="input"
-              value={repeatCount}
-              onChange={(e) => setRepeatCount(Number(e.target.value))}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="eval-baseline">
-              Baseline Run Comparison (Optional)
-            </label>
-            <select
-              id="eval-baseline"
-              className="select"
-              value={baselineId}
-              onChange={(e) => setBaselineId(e.target.value)}
-            >
-              <option value="">None (First Baseline)</option>
-              {evalRuns.map((run) => (
-                <option key={run.id} value={run.id}>
-                  {run.suite_name} ({run.passed_cases}/{run.total_cases})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center", marginBottom: "14px" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem" }}>
-            <input
-              type="checkbox"
-              checked={useLlmJudge}
-              onChange={(e) => setUseLlmJudge(e.target.checked)}
-            />
-            Invoke Optional Ollama HTTP Judge (Untrusted Secondary Signal)
-          </label>
-          {useLlmJudge ? (
-            <input
-              className="input"
-              style={{ maxWidth: "240px" }}
-              value={judgeModel}
-              onChange={(e) => setJudgeModel(e.target.value)}
-              aria-label="Judge Model Name"
-            />
-          ) : null}
-        </div>
-
-        <button type="button" className="btn btn-prism" disabled={busy} onClick={handleRun}>
-          {busy ? "Running 12 Scenarios..." : `Run Reproducible Suite (${mode})`}
-        </button>
-      </EvidenceCard>
-
-      {latest ? (
-        <div className="two-col-grid">
-          <EvidenceCard
-            title={`Deterministic Metrics (${latest.passed_cases}/${latest.total_cases} Passed)`}
-            subtitle={`Suite: ${latest.suite_name} | Regressions vs Baseline: ${latest.regression_count}`}
-            actions={<StatusBadge label="DETERMINISTIC" tone="cyan" />}
-          >
-            <div style={{ marginBottom: "18px" }}>
-              <EvaluationRadialChart
-                passed={latest.passed_cases}
-                failed={latest.failed_cases}
-                label="Deterministic Suite Score"
-              />
+      {/* Runner Control Strip */}
+      <section className="kss-slab">
+        <form onSubmit={handleRun} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "12px" }}>
+            <div>
+              <label className="field-label" htmlFor="eval-suite">Suite Name</label>
+              <input id="eval-suite" className="input mono" value={suiteName} onChange={(e) => setSuiteName(e.target.value)} required />
             </div>
+            <div>
+              <label className="field-label" htmlFor="eval-repeats">Repeat Count (1-5)</label>
+              <input id="eval-repeats" type="number" min={1} max={5} className="input mono" value={repeatCount} onChange={(e) => setRepeatCount(Number(e.target.value))} />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="eval-base">Baseline Run Comparison</label>
+              <select id="eval-base" className="select" value={baselineId} onChange={(e) => setBaselineId(e.target.value)}>
+                <option value="">None (First Baseline)</option>
+                {evalRuns.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.suite_name} ({r.passed_cases}/{r.total_cases}) — {r.id.slice(0, 8)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
-            {Object.entries(latest.deterministic_metrics).map(([metric, val]) => {
-              if (val === null) return null;
-              const isRatio = metric.includes("rate") || metric.includes("accuracy");
-              const isRiskMetric =
-                metric.includes("false") || metric.includes("unsupported") || metric.includes("regression");
-              return (
-                <SpectrumBarGauge
-                  key={metric}
-                  label={metric}
-                  value={isRatio ? Math.round(val * 100) : val}
-                  max={isRatio ? 100 : Math.max(1, latest.total_cases)}
-                  color={isRiskMetric ? "var(--accent-amber)" : "var(--accent-teal)"}
-                  rightText={isRatio ? `${Math.round(val * 100)}%` : String(val)}
-                />
-              );
-            })}
-          </EvidenceCard>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem", fontWeight: 600 }}>
+              <input type="checkbox" checked={llmEnabled} onChange={(e) => setLlmEnabled(e.target.checked)} />
+              Invoke Optional Ollama HTTP Judge (Untrusted Secondary Signal)
+            </label>
+            <button type="submit" className="kss-btn kss-btn-lime" disabled={busy}>
+              {busy ? "Executing Suite..." : `Run Reproducible Suite (${mode})`}
+            </button>
+          </div>
+        </form>
+      </section>
 
-          <EvidenceCard
-            title="LLM-Judged Metrics (Isolated)"
-            subtitle="Retains judge prompt, model, raw output, and limitations without ever inventing unexecuted scores."
-            actions={
-              latest.llm_judged_metrics.executed ? (
-                <StatusBadge label="EXECUTED" tone="amber" />
-              ) : (
-                <TrustTierBadge tier="NOT_RUN" />
-              )
-            }
-          >
-            <div
-              style={{
-                padding: "14px",
-                borderRadius: "10px",
-                background: "var(--bg-input)",
-                border: "1px solid var(--border-subtle)",
-                marginBottom: "14px",
-              }}
-            >
-              <p style={{ fontSize: "0.86rem", color: "var(--text-secondary)", margin: "0 0 10px" }}>
-                {latest.llm_judged_metrics.limitations}
-              </p>
-              <div className="mono" style={{ fontSize: "0.84rem", display: "grid", gap: "6px" }}>
-                <div>Judge Model: {latest.llm_judged_metrics.judge_model ?? "None"}</div>
-                <div>Scored Cases: {latest.llm_judged_metrics.scored_cases}</div>
+      {/* Split Engine Verification vs Isolated NOT_RUN LLM Panel */}
+      {latest ? (
+        <>
+          <div className="kss-asymmetric-60-40">
+            <section className="kss-slab">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
                 <div>
+                  <h2 style={{ fontSize: "1.24rem" }}>Deterministic Metrics ({detPassedCount}/{detCount} Passed)</h2>
+                  <p style={{ margin: "2px 0 0", fontSize: "0.84rem", color: "var(--kss-ink-soft)" }}>
+                    Suite: {latest.suite_name} | Regressions vs Baseline: {latest.regression_count}
+                  </p>
+                </div>
+                <TrustTierBadge tier="DETERMINISTIC" />
+              </div>
+
+              <div style={{ marginBottom: "16px" }}>
+                <BenchmarkRingChart
+                  passed={detPassedCount}
+                  failed={Math.max(0, detCount - detPassedCount)}
+                  label="Deterministic Suite Score"
+                />
+              </div>
+
+              {/* 12-Category Outcome Matrix Heatmap */}
+              <div style={{ marginBottom: "16px" }}>
+                <div className="mono" style={{ fontSize: "0.75rem", fontWeight: 800, marginBottom: "8px" }}>
+                  12-SCENARIO OUTCOME MATRIX
+                </div>
+                <div className="eval-matrix-grid">
+                  {latest.results.map((r) => (
+                    <div
+                      key={`tile-${r.test_id}`}
+                      className="eval-matrix-cell"
+                      style={{
+                        background: r.passed ? "var(--tint-lime)" : "var(--tint-coral)",
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "4px" }}>
+                        <span className="mono" style={{ fontWeight: 800, fontSize: "0.76rem" }}>{r.test_id}</span>
+                        <StatusBadge label={r.passed ? "PASS" : "FAIL"} tone={r.passed ? "teal" : "coral"} />
+                      </div>
+                      <div style={{ fontSize: "0.73rem", color: "var(--kss-ink-soft)", marginTop: "4px", textTransform: "capitalize" }}>
+                        {r.category.replace(/_/g, " ")}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {Object.entries(latest.deterministic_metrics).map(([metric, val]) => {
+                const numericVal = typeof val === "number" ? val : 0;
+                const isRatio = typeof val === "number" && val <= 1 && (metric.includes("rate") || metric.includes("accuracy"));
+                const displayVal = isRatio ? Math.round(numericVal * 100) : numericVal;
+                return (
+                  <SignalBarGauge
+                    key={metric}
+                    label={metric.replace(/_/g, " ")}
+                    value={displayVal}
+                    max={isRatio ? 100 : Math.max(12, displayVal)}
+                    rightText={val === null ? "N/A" : isRatio ? `${displayVal}%` : String(val)}
+                    color={
+                      metric.includes("false") || metric.includes("unsupported") || metric.includes("regression")
+                        ? displayVal > 0
+                          ? "var(--kss-coral)"
+                          : "var(--kss-teal)"
+                        : "var(--kss-teal)"
+                    }
+                  />
+                );
+              })}
+            </section>
+
+            <section className="kss-slab tint-pink flat" style={{ background: "var(--kss-paper)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
+                <div>
+                  <h2 style={{ fontSize: "1.2rem" }}>LLM-Judged Metrics (Isolated)</h2>
+                  <p style={{ margin: "2px 0 0", fontSize: "0.84rem", color: "var(--kss-ink-soft)" }}>
+                    Unexecuted scores remain explicitly NOT RUN—never invented.
+                  </p>
+                </div>
+                <TrustTierBadge tier={latest.llm_judged_metrics.executed ? "VERIFIED" : "NOT RUN"} />
+              </div>
+
+              <div className="kss-slab tint-pink flat mono" style={{ padding: "14px", fontSize: "0.82rem" }}>
+                <div>Status: {latest.llm_judged_metrics.executed ? "EXECUTED" : "NOT_RUN"}</div>
+                <div style={{ marginTop: "4px" }}>Judge Model: {latest.llm_judged_metrics.judge_model ?? "None"}</div>
+                <div style={{ marginTop: "4px" }}>Scored Cases: {latest.llm_judged_metrics.scored_cases}</div>
+                <div style={{ marginTop: "4px" }}>
                   Average Judge Score:{" "}
                   {latest.llm_judged_metrics.average_judge_score !== null
-                    ? latest.llm_judged_metrics.average_judge_score
+                    ? String(latest.llm_judged_metrics.average_judge_score)
                     : "N/A (Not Invented)"}
                 </div>
               </div>
+
+              <div style={{ marginTop: "12px", fontSize: "0.84rem", color: "var(--kss-ink-soft)" }}>
+                {latest.llm_judged_metrics.limitations || latest.judge_limitations}
+              </div>
+            </section>
+          </div>
+
+          <section className="kss-slab">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
+              <h2 style={{ fontSize: "1.2rem" }}>Scenario Evidence Table ({results.length}/{detCount} results)</h2>
+              <div style={{ display: "flex", gap: "6px" }}>
+                {(["ALL", "PASS", "FAIL"] as const).map((f) => (
+                  <button key={f} type="button" className={`kss-btn ${outcomeFilter === f ? "kss-btn-lime" : ""}`} onClick={() => setOutcomeFilter(f)}>
+                    {f}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {!latest.llm_judged_metrics.executed ? (
-              <div style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                Status is explicitly <code className="mono">NOT_RUN</code>. Enable the optional Ollama HTTP Judge above
-                only when a live model endpoint is intentionally targeted.
-              </div>
-            ) : null}
-          </EvidenceCard>
-        </div>
+            <div className="data-table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Test ID</th>
+                    <th>Category</th>
+                    <th>Method</th>
+                    <th>Outcome</th>
+                    <th>Actual Output &amp; Evidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map((r) => (
+                    <tr key={r.test_id}>
+                      <td className="mono">{r.test_id}</td>
+                      <td>{r.category}</td>
+                      <td><StatusBadge label={r.evaluation_method} tone="marigold" /></td>
+                      <td><StatusBadge label={r.passed ? "PASS" : "FAIL"} tone={r.passed ? "teal" : "coral"} /></td>
+                      <td className="mono" style={{ fontSize: "0.78rem" }}>{r.evidence.join(" | ") || r.actual_output}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
       ) : (
-        <EvidenceCard title="Latest Evaluation Results">
+        <section className="kss-slab">
           <EmptyState
-            title="No evaluation suite executed in this mode"
-            description="Run the 12-category deterministic suite above to capture reproducible baseline metrics."
+            title="No benchmark run executed in this mode yet"
+            description="Run the 12-category deterministic suite above to populate pass/fail matrices, baseline diffs, and scenario evidence."
           />
-        </EvidenceCard>
+        </section>
       )}
 
-      {latest ? (
-        <EvidenceCard
-          title={`Scenario Evidence Table (${visibleResults.length}/${latest.results.length} results)`}
-          actions={
-            <div style={{ display: "flex", gap: "6px" }}>
-              {(["ALL", "PASS", "FAIL"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  className={`btn ${filterOutcome === opt ? "btn-prism" : ""}`}
-                  style={{ minHeight: "32px", padding: "4px 12px" }}
-                  onClick={() => setFilterOutcome(opt)}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          }
-        >
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Test ID</th>
-                  <th>Category</th>
-                  <th>Method</th>
-                  <th>Outcome</th>
-                  <th>Actual Output &amp; Evidence</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleResults.map((r) => (
-                  <tr key={r.id}>
-                    <td className="mono">{r.test_id}</td>
-                    <td>{r.category}</td>
-                    <td>
-                      <StatusBadge label={r.evaluation_method} tone="cyan" />
-                    </td>
-                    <td>
-                      <StatusBadge label={r.passed ? "PASS" : "FAIL"} tone={r.passed ? "teal" : "coral"} />
-                    </td>
-                    <td>
-                      <div style={{ fontSize: "0.83rem" }}>{r.actual_output}</div>
-                      {r.judge_raw_output ? (
-                        <div className="mono" style={{ fontSize: "0.75rem", color: "var(--accent-violet)", marginTop: "4px" }}>
-                          Judge raw: {r.judge_raw_output}
-                        </div>
-                      ) : null}
-                      {r.failure_reason ? (
-                        <div style={{ fontSize: "0.78rem", color: "var(--accent-coral)" }}>{r.failure_reason}</div>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </EvidenceCard>
-      ) : null}
-
-      <EvidenceCard title={`Scenario Catalog (${scenarios.length} built-in cases)`}>
+      <section className="kss-slab">
+        <div style={{ marginBottom: "12px" }}>
+          <h2 style={{ fontSize: "1.2rem" }}>Scenario Catalog ({scenarios.length} built-in cases)</h2>
+          <p style={{ margin: "2px 0 0", fontSize: "0.84rem", color: "var(--kss-ink-soft)" }}>
+            Immutable benchmark scenarios enforcing every reliability rule.
+          </p>
+        </div>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>
@@ -294,14 +267,14 @@ export function EvaluationStudioPage({
                 <tr key={s.test_id}>
                   <td className="mono">{s.test_id}</td>
                   <td>{s.category}</td>
-                  <td style={{ fontSize: "0.82rem" }}>{s.expected_behavior}</td>
-                  <td style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>{s.forbidden_behavior}</td>
+                  <td>{s.expected_behavior}</td>
+                  <td style={{ color: "var(--kss-ink-soft)" }}>{s.forbidden_behavior}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </EvidenceCard>
+      </section>
     </div>
   );
 }

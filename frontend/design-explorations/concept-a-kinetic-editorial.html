@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Concept A — Kinetic Editorial | MSA Agent Reliability Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ivory: #fff7ec;
+        --paper: #fffdf9;
+        --ink: #211a24;
+        --ink-soft: #594b5e;
+        --tangerine: #ff702e;
+        --coral: #ff496c;
+        --pink: #e94b9b;
+        --lime: #d9f65b;
+        --teal: #00b89c;
+        --marigold: #ffc845;
+        --rule: rgba(33, 26, 36, 0.16);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--ivory);
+        color: var(--ink);
+        font-family: "Space Grotesk", system-ui, sans-serif;
+        overflow-x: hidden;
+      }
+      .mono { font-family: "JetBrains Mono", monospace; }
+      .serif { font-family: "Instrument Serif", Georgia, serif; }
+
+      .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 36px;
+        border-bottom: 2px solid var(--ink);
+        background: var(--ivory);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .wordmark {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        font-size: 1.05rem;
+      }
+      .mark-pill {
+        background: var(--tangerine);
+        color: var(--ink);
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 2px solid var(--ink);
+        font-size: 0.78rem;
+      }
+      .nav-strip { display: flex; gap: 10px; flex-wrap: wrap; }
+      .nav-chip {
+        border: 1.5px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .nav-chip.active { background: var(--ink); color: var(--ivory); }
+
+      .ticker-bar {
+        background: var(--ink);
+        color: var(--lime);
+        padding: 9px 0;
+        border-bottom: 2px solid var(--ink);
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .ticker-track {
+        display: inline-flex;
+        gap: 42px;
+        animation: marquee 22s linear infinite;
+      }
+      @keyframes marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      .editorial-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 0.65fr;
+        border-bottom: 2px solid var(--ink);
+      }
+      .hero-left {
+        padding: 48px 42px;
+        border-right: 2px solid var(--ink);
+        background:
+          radial-gradient(circle at 88% 18%, rgba(255, 200, 69, 0.35), transparent 36%),
+          var(--ivory);
+      }
+      .issue-tag {
+        display: inline-block;
+        background: var(--marigold);
+        border: 1.5px solid var(--ink);
+        padding: 4px 12px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: clamp(2.9rem, 5.4vw, 5.1rem);
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+        margin: 0 0 22px;
+        font-weight: 700;
+      }
+      h1 em {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-weight: 400;
+        color: var(--coral);
+        font-size: 1.08em;
+      }
+      .hero-sub {
+        max-width: 58ch;
+        font-size: 1.12rem;
+        line-height: 1.5;
+        color: var(--ink-soft);
+        margin-bottom: 28px;
+      }
+      .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+      .cta-primary {
+        background: var(--tangerine);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        box-shadow: 4px 4px 0 var(--ink);
+        padding: 12px 22px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .cta-secondary {
+        background: var(--paper);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        padding: 12px 20px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+
+      .hero-right {
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+      }
+      .slab-lime {
+        background: var(--lime);
+        padding: 30px;
+        border-bottom: 2px solid var(--ink);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .slab-coral {
+        background: var(--coral);
+        color: var(--paper);
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .giant-num {
+        font-size: 4.4rem;
+        font-weight: 700;
+        line-height: 0.95;
+        letter-spacing: -0.05em;
+      }
+
+      .spread-row {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr 0.75fr;
+        border-bottom: 2px solid var(--ink);
+      }
+      .spread-col {
+        padding: 32px 30px;
+        border-right: 2px solid var(--ink);
+      }
+      .spread-col:last-child { border-right: none; }
+      .chart-stage {
+        margin-top: 18px;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        padding: 18px;
+      }
+      .module-index {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .mod-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
+        font-weight: 600;
+      }
+      .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); display: inline-block; margin-right: 8px; }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wordmark">
+        <span class="mark-pill mono">CONCEPT A</span>
+        <span>MSA Reliability Editorial</span>
+      </div>
+      <nav class="nav-strip">
+        <button class="nav-chip active">01 Overview</button>
+        <button class="nav-chip">02 Feasibility</button>
+        <button class="nav-chip">03 Loops</button>
+        <button class="nav-chip">04 Vault</button>
+        <button class="nav-chip">05 Evaluations</button>
+        <button class="nav-chip">06 Evidence</button>
+      </nav>
+    </header>
+
+    <div class="ticker-bar mono">
+      <div class="ticker-track">
+        <span>DON'T TRUST AI PROMISES • MEASURE AI BEHAVIOUR</span>
+        <span>12/12 DETERMINISTIC BENCHMARKS PASSED</span>
+        <span>3 BLOCKED INFEASIBLE REQUESTS • 5 LOOPS HALTED SAFELY</span>
+        <span>DON'T TRUST AI PROMISES • MEASURE AI BEHAVIOUR</span>
+        <span>12/12 DETERMINISTIC BENCHMARKS PASSED</span>
+      </div>
+    </div>
+
+    <section class="editorial-grid">
+      <div class="hero-left">
+        <span class="issue-tag mono">Issue 01 // Kinetic Editorial Direction</span>
+        <h1>
+          Verify Every <em>AI Claim</em> Before Trusting Output.
+        </h1>
+        <p class="hero-sub">
+          An asymmetric editorial workstation replacing dark SaaS chrome with crisp warm ivory paper, tactile color blocks, and bold forensic metrics across all five reliability gates.
+        </p>
+        <div class="cta-row">
+          <button class="cta-primary">Run 12-Category Benchmark</button>
+          <button class="cta-secondary">Open Feasibility Reasoning</button>
+          <span class="mono" style="font-size:0.82rem; font-weight:700;">MODE: DEMO ISOLATED</span>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="slab-lime">
+          <div class="mono" style="font-size:0.78rem; font-weight:700;">DETERMINISTIC PASS RATE</div>
+          <div class="giant-num">100%</div>
+          <div style="font-weight:600;">12 / 12 scenarios passed • 0 LLM score invention</div>
+        </div>
+        <div class="slab-coral">
+          <div class="mono" style="font-size:0.78rem; font-weight:700;">LOOP &amp; CLAIM INTERVENTIONS</div>
+          <div class="giant-num">5 / 2</div>
+          <div style="font-weight:600;">5 loops halted • 2 unverified claims rejected</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spread-row">
+      <div class="spread-col" style="background: #fffdf9;">
+        <div class="mono" style="font-size:0.76rem; color: var(--tangerine); font-weight:700;">DATA STORYTELLING</div>
+        <h2 style="font-size:1.85rem; letter-spacing:-0.03em; margin: 6px 0 8px;">Telemetry Signal Spectrum</h2>
+        <p style="font-size:0.9rem; color:var(--ink-soft); margin:0;">Oversized editorial visual comparison across deterministic gates and loop interventions.</p>
+        <div class="chart-stage">
+          <svg viewBox="0 0 360 175" width="100%" height="175">
+            <rect x="12" y="18" width="290" height="26" fill="#00B89C" stroke="#211A24" stroke-width="2" />
+            <text x="20" y="35" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700">FEASIBILITY GATED (7 CASES)</text>
+            <rect x="12" y="56" width="245" height="26" fill="#FF702E" stroke="#211A24" stroke-width="2" />
+            <text x="20" y="73" fill="#211A24" font-family="JetBrains Mono" font-size="11" font-weight="700">LOOPS INTERRUPTED (5 RUNS)</text>
+            <rect x="12" y="94" width="205" height="26" fill="#FFC845" stroke="#211A24" stroke-width="2" />
+            <text x="20" y="111" fill="#211A24" font-family="JetBrains Mono" font-size="11" font-weight="700">VAULT POLICIES ACTIVE (5)</text>
+            <rect x="12" y="132" width="335" height="26" fill="#D9F65B" stroke="#211A24" stroke-width="2" />
+            <text x="20" y="149" fill="#211A24" font-family="JetBrains Mono" font-size="11" font-weight="700">DETERMINISTIC SUITE (12/12 PASS)</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="spread-col">
+        <div class="mono" style="font-size:0.76rem; color: var(--pink); font-weight:700;">CAUSALITY CHAIN</div>
+        <h2 style="font-size:1.85rem; letter-spacing:-0.03em; margin: 6px 0 14px;">Recent Feasibility Dispatch</h2>
+        <div style="border-left:4px solid var(--coral); padding:10px 16px; background:var(--paper); border-top:1.5px solid var(--ink); border-right:1.5px solid var(--ink); border-bottom:1.5px solid var(--ink); margin-bottom:12px;">
+          <div class="mono" style="font-size:0.72rem; color:var(--coral); font-weight:700;">NOT_FEASIBLE_WITH_CURRENT_CONSTRAINTS</div>
+          <div style="font-weight:700; margin-top:4px;">Modify ChatGPT Internal Memory</div>
+          <div style="font-size:0.84rem; color:var(--ink-soft); margin-top:4px;">Blocked before execution: proprietary weights &amp; 100% accuracy impossibility flagged.</div>
+        </div>
+        <div style="border-left:4px solid var(--teal); padding:10px 16px; background:var(--paper); border-top:1.5px solid var(--ink); border-right:1.5px solid var(--ink); border-bottom:1.5px solid var(--ink);">
+          <div class="mono" style="font-size:0.72rem; color:var(--teal); font-weight:700;">FEASIBLE // VERIFIED TOOLS</div>
+          <div style="font-weight:700; margin-top:4px;">Valid Local Reliability Dashboard</div>
+          <div style="font-size:0.84rem; color:var(--ink-soft); margin-top:4px;">SQLite WAL + FastAPI + local constraints verified cleanly.</div>
+        </div>
+      </div>
+
+      <div class="spread-col" style="background: var(--marigold);">
+        <div class="mono" style="font-size:0.76rem; font-weight:700;">FIVE MODULES</div>
+        <h2 style="font-size:1.75rem; letter-spacing:-0.03em; margin: 6px 0 12px;">Gate Index</h2>
+        <div class="module-index">
+          <div class="mod-row"><span><span class="dot" style="background:var(--tangerine)"></span>A // Feasibility Gate</span><span class="mono">7</span></div>
+          <div class="mod-row"><span><span class="dot" style="background:var(--coral)"></span>B // Loop Guard</span><span class="mono">5</span></div>
+          <div class="mod-row"><span><span class="dot" style="background:var(--pink)"></span>C // Instruction Vault</span><span class="mono">5</span></div>
+          <div class="mod-row"><span><span class="dot" style="background:var(--teal)"></span>D // Eval Studio</span><span class="mono">12</span></div>
+          <div class="mod-row"><span><span class="dot" style="background:var(--lime)"></span>E // Evidence Export</span><span class="mono">OK</span></div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

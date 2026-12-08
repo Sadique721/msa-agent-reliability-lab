@@ -1,11 +1,10 @@
 import { useState } from "react";
 import {
   EmptyState,
-  EvidenceCard,
-  PageHeader,
+  ModuleMasthead,
   StatusBadge,
   toneForStatus,
-} from "../components/ObservatoryUi";
+} from "../components/StudioUi";
 import type { DatasetMode, ExecutionRun } from "../types/api";
 
 export function LoopMonitorPage({
@@ -25,7 +24,10 @@ export function LoopMonitorPage({
   const [maxNoProgress, setMaxNoProgress] = useState(3);
   const [maxRetries, setMaxRetries] = useState(3);
   const [approvalNote, setApprovalNote] = useState("Reviewed loop recovery plan and approved safe retry.");
-  const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [showTimeline, setShowTimeline] = useState(true);
+
+  const activeRun = runs.find((r) => r.id === selectedRunId) ?? runs[0] ?? null;
 
   async function runScenario(kind: "repeated" | "pagination" | "unverified") {
     if (kind === "repeated") {
@@ -105,209 +107,189 @@ export function LoopMonitorPage({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <PageHeader
-        section="Loop Monitor"
-        title="Module B — Loop & Progress Detector"
-        subtitle="Tracks action signatures, state progression timelines, retry thresholds, and context-aware pagination exceptions."
+    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+      <ModuleMasthead
+        moduleTag="MODULE B // LOOP & PROGRESS WATERFALL"
+        accentTone="coral"
+        title="Halt Unproductive"
+        emphasis="Cycles Early."
+        subtitle="Inspect step signatures, advancing pagination cursors vs frozen state hashes, retry caps, and Human-in-the-Loop recovery gates."
+        actions={
+          <>
+            <button type="button" className="kss-btn kss-btn-coral" disabled={busy} onClick={() => runScenario("repeated")}>
+              Simulate Scenario B (Repeated Loop + Approval Gate)
+            </button>
+            <button type="button" className="kss-btn kss-btn-teal" disabled={busy} onClick={() => runScenario("pagination")}>
+              Simulate Legitimate Pagination (No False Positive)
+            </button>
+            <button type="button" className="kss-btn kss-btn-marigold" disabled={busy} onClick={() => runScenario("unverified")}>
+              Simulate Unverified Completion Claim
+            </button>
+          </>
+        }
       />
 
-      <EvidenceCard
-        title="Threshold Guardrails & Trace Simulator"
-        subtitle="Halts unproductive cycles cleanly while allowing cursor-advancing polling and pagination."
+      {/* Circuit Breaker Guardrail Bounds Strip */}
+      <section
+        className="kss-slab flat"
+        style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px", padding: "16px 20px" }}
       >
-        <div className="stat-grid" style={{ marginBottom: "16px" }}>
-          <div>
-            <label className="field-label" htmlFor="loop-rep">
-              Max Repeated Actions
-            </label>
-            <input
-              id="loop-rep"
-              type="number"
-              className="input"
-              value={maxRepeated}
-              onChange={(e) => setMaxRepeated(Number(e.target.value))}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="loop-noprog">
-              Max No-Progress Steps
-            </label>
-            <input
-              id="loop-noprog"
-              type="number"
-              className="input"
-              value={maxNoProgress}
-              onChange={(e) => setMaxNoProgress(Number(e.target.value))}
-            />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="loop-retries">
-              Max Failed Retries
-            </label>
-            <input
-              id="loop-retries"
-              type="number"
-              className="input"
-              value={maxRetries}
-              onChange={(e) => setMaxRetries(Number(e.target.value))}
-            />
-          </div>
+        <div>
+          <label className="field-label" htmlFor="loop-max-rep">Max Repeated Actions</label>
+          <input id="loop-max-rep" type="number" min={1} max={10} className="input mono" value={maxRepeated} onChange={(e) => setMaxRepeated(Number(e.target.value))} />
         </div>
-
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-          <button type="button" className="btn btn-prism" disabled={busy} onClick={() => runScenario("repeated")}>
-            Simulate Scenario B (Repeated Loop + Approval Gate)
-          </button>
-          <button type="button" className="btn btn-teal" disabled={busy} onClick={() => runScenario("pagination")}>
-            Simulate Legitimate Pagination (No False Positive)
-          </button>
-          <button type="button" className="btn btn-coral" disabled={busy} onClick={() => runScenario("unverified")}>
-            Simulate Scenario E (Unverified Completion Claim)
-          </button>
+        <div>
+          <label className="field-label" htmlFor="loop-max-np">Max No-Progress Steps</label>
+          <input id="loop-max-np" type="number" min={1} max={10} className="input mono" value={maxNoProgress} onChange={(e) => setMaxNoProgress(Number(e.target.value))} />
         </div>
-      </EvidenceCard>
+        <div>
+          <label className="field-label" htmlFor="loop-max-ret">Max Failed Retries</label>
+          <input id="loop-max-ret" type="number" min={1} max={10} className="input mono" value={maxRetries} onChange={(e) => setMaxRetries(Number(e.target.value))} />
+        </div>
+      </section>
 
-      <EvidenceCard
-        title={`Monitored Runs (${runs.length})`}
-        subtitle="Expand any run to inspect its visual step-progression timeline and state hashes."
-      >
-        {runs.length === 0 ? (
+      {/* Split Waterfall Workbench: Run Stream Left, Signal Step Diagram Right */}
+      {runs.length === 0 ? (
+        <section className="kss-slab">
           <EmptyState
-            title="No monitored traces yet"
-            description="Trigger one of the loop or pagination scenarios above to inspect trace detection."
+            title="No execution runs evaluated yet"
+            description="Launch one of the simulation presets above to watch loop signatures, cursor exceptions, and recovery plans trigger live."
           />
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        </section>
+      ) : (
+        <div className="kss-asymmetric-38-62">
+          <section className="kss-slab" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+              <h2 style={{ fontSize: "1.15rem" }}>Monitored Runs ({runs.length})</h2>
+              <StatusBadge label="SELECT TRACE" tone="muted" />
+            </div>
+
             {runs.map((run) => {
-              const isOpen = expandedRunId === run.id || runs[0]?.id === run.id;
+              const isSelected = activeRun?.id === run.id;
               return (
-                <div
+                <button
                   key={run.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedRunId(run.id);
+                    setShowTimeline(true);
+                  }}
                   style={{
-                    padding: "16px",
-                    borderRadius: "12px",
-                    background: "var(--bg-input)",
-                    border: run.loop_detected
-                      ? "1px solid rgba(255, 122, 144, 0.35)"
-                      : "1px solid var(--border-subtle)",
+                    textAlign: "left",
+                    padding: "12px 14px",
+                    borderRadius: "14px",
+                    border: isSelected ? "2.5px solid var(--kss-coral)" : "1.5px solid var(--kss-border)",
+                    background: isSelected ? "var(--tint-coral)" : "var(--kss-surface)",
+                    color: "var(--kss-ink)",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
-                    <div>
-                      <strong style={{ fontSize: "0.98rem" }}>{run.run_name}</strong>
-                      <div className="mono" style={{ fontSize: "0.78rem", color: "var(--text-secondary)", marginTop: "3px" }}>
-                        Steps: {run.total_steps}/{run.max_steps} | Retries: {run.retry_count} | Completion Verified:{" "}
-                        {String(run.completion_verified)}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-                      <StatusBadge label={run.status} tone={toneForStatus(run.status)} />
-                      {run.loop_detected ? <StatusBadge label="LOOP HALTED" tone="coral" /> : null}
-                      <button
-                        type="button"
-                        className="btn btn-ghost"
-                        style={{ minHeight: "30px", padding: "4px 10px" }}
-                        onClick={() => setExpandedRunId(expandedRunId === run.id ? null : run.id)}
-                      >
-                        {isOpen ? "Hide Timeline" : "Inspect Timeline"}
-                      </button>
-                    </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <strong style={{ fontSize: "0.9rem" }}>{run.run_name}</strong>
+                    <StatusBadge label={run.status} tone={toneForStatus(run.status)} />
                   </div>
-
-                  {run.loop_reason ? (
-                    <p style={{ margin: "10px 0 4px", fontSize: "0.85rem", color: "var(--accent-coral)" }}>
-                      <strong>Loop Trigger:</strong> {run.loop_reason}
-                    </p>
-                  ) : null}
-                  {run.suggested_strategy ? (
-                    <p style={{ margin: "4px 0", fontSize: "0.84rem", color: "var(--text-secondary)" }}>
-                      <strong>Recovery Strategy:</strong> {run.suggested_strategy}
-                    </p>
-                  ) : null}
-
-                  {isOpen && run.steps && run.steps.length > 0 ? (
-                    <div style={{ marginTop: "14px" }}>
-                      <div className="timeline-list">
-                        {run.steps.map((step) => {
-                          const dotColor =
-                            step.status === "FAILED"
-                              ? "var(--accent-coral)"
-                              : step.status === "PAGINATING" || step.status === "POLLING"
-                                ? "var(--accent-cyan)"
-                                : "var(--accent-teal)";
-                          return (
-                            <div key={step.id} className="timeline-node">
-                              <span className="timeline-dot" style={{ background: dotColor }} aria-hidden="true" />
-                              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
-                                <span className="mono" style={{ fontSize: "0.8rem", fontWeight: 600 }}>
-                                  #{step.step_index} {step.action_name} ({step.command_or_tool})
-                                </span>
-                                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                                  <StatusBadge label={step.status} tone={toneForStatus(step.status)} />
-                                  {step.pagination_cursor ? (
-                                    <StatusBadge label={`cursor=${step.pagination_cursor}`} tone="violet" />
-                                  ) : null}
-                                </div>
-                              </div>
-                              <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "4px" }}>
-                                {step.output_summary}
-                              </div>
-                              <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "3px" }}>
-                                state={step.state_hash} | sig={step.action_signature} | new_evidence={String(step.new_evidence_found)}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {run.requires_human_approval && run.human_approval_status === "PENDING" ? (
-                    <div
-                      style={{
-                        marginTop: "12px",
-                        padding: "12px",
-                        borderRadius: "10px",
-                        border: "1px solid rgba(255, 198, 109, 0.38)",
-                        background: "var(--accent-amber-dim)",
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "8px",
-                        alignItems: "center",
-                      }}
-                    >
-                      <input
-                        className="input"
-                        style={{ flex: "1 1 240px" }}
-                        value={approvalNote}
-                        onChange={(e) => setApprovalNote(e.target.value)}
-                        aria-label="Approval Note"
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-teal"
-                        disabled={busy}
-                        onClick={() => onApprovalDecision(run.id, true, approvalNote)}
-                      >
-                        Approve Recovery
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-coral"
-                        disabled={busy}
-                        onClick={() => onApprovalDecision(run.id, false, approvalNote)}
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
+                  <div className="mono" style={{ fontSize: "0.73rem", color: "var(--kss-ink-soft)" }}>
+                    Steps: {run.total_steps}/{run.max_steps} | Retries: {run.retry_count} | Verified: {String(run.completion_verified)}
+                  </div>
+                </button>
               );
             })}
-          </div>
-        )}
-      </EvidenceCard>
+          </section>
+
+          <section className="kss-slab">
+            {activeRun ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", flexWrap: "wrap" }}>
+                  <div>
+                    <h2 style={{ fontSize: "1.28rem" }}>{activeRun.run_name}</h2>
+                    <div className="mono" style={{ fontSize: "0.76rem", color: "var(--kss-ink-soft)", marginTop: "4px" }}>
+                      {activeRun.task_prompt}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                    <StatusBadge label={activeRun.status} tone={toneForStatus(activeRun.status)} />
+                    {activeRun.loop_detected ? <StatusBadge label="LOOP HALTED" tone="coral" /> : null}
+                    <button
+                      type="button"
+                      className="kss-btn"
+                      style={{ minHeight: "30px", padding: "4px 10px" }}
+                      onClick={() => setShowTimeline((prev) => !prev)}
+                    >
+                      {showTimeline ? "Hide Timeline" : "Inspect Timeline"}
+                    </button>
+                  </div>
+                </div>
+
+                {activeRun.loop_reason ? (
+                  <div className="kss-slab tint-coral flat" style={{ padding: "12px 14px", fontSize: "0.86rem" }}>
+                    <strong>Loop Trigger:</strong> {activeRun.loop_reason}
+                  </div>
+                ) : null}
+
+                {activeRun.suggested_strategy ? (
+                  <div className="kss-slab tint-teal flat" style={{ padding: "12px 14px", fontSize: "0.86rem" }}>
+                    <strong>Recovery Strategy:</strong> {activeRun.suggested_strategy}
+                  </div>
+                ) : null}
+
+                {showTimeline && activeRun.steps && activeRun.steps.length > 0 ? (
+                  <div className="waterfall-track">
+                    {activeRun.steps.map((step) => {
+                      const dotColor =
+                        step.status === "FAILED"
+                          ? "var(--kss-coral)"
+                          : step.status === "PAGINATING" || step.status === "POLLING"
+                            ? "var(--kss-marigold)"
+                            : "var(--kss-teal)";
+                      return (
+                        <div key={step.id} className="waterfall-step timeline-node">
+                          <span className="waterfall-dot" style={{ background: dotColor }} aria-hidden="true" />
+                          <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
+                            <span className="mono" style={{ fontSize: "0.82rem", fontWeight: 700 }}>
+                              #{step.step_index} {step.action_name} ({step.command_or_tool})
+                            </span>
+                            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                              <StatusBadge label={step.status} tone={toneForStatus(step.status)} />
+                              {step.pagination_cursor ? (
+                                <StatusBadge label={`cursor=${step.pagination_cursor}`} tone="lime" />
+                              ) : null}
+                            </div>
+                          </div>
+                          <div style={{ fontSize: "0.83rem", marginTop: "4px" }}>{step.output_summary}</div>
+                          <div className="mono" style={{ fontSize: "0.72rem", color: "var(--kss-ink-soft)", marginTop: "4px" }}>
+                            state={step.state_hash} | sig={step.action_signature} | new_evidence={String(step.new_evidence_found)}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                {activeRun.requires_human_approval && activeRun.human_approval_status === "PENDING" ? (
+                  <div className="kss-slab tint-marigold flat" style={{ padding: "14px", display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+                    <input
+                      className="input"
+                      style={{ flex: "1 1 240px" }}
+                      value={approvalNote}
+                      onChange={(e) => setApprovalNote(e.target.value)}
+                      aria-label="Approval Note"
+                    />
+                    <button type="button" className="kss-btn kss-btn-teal" disabled={busy} onClick={() => onApprovalDecision(activeRun.id, true, approvalNote)}>
+                      Approve Recovery
+                    </button>
+                    <button type="button" className="kss-btn kss-btn-coral" disabled={busy} onClick={() => onApprovalDecision(activeRun.id, false, approvalNote)}>
+                      Reject
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

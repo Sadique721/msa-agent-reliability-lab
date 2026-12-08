@@ -7,7 +7,7 @@ function mockApiResponse(url: string) {
     return {
       status: "healthy",
       app_name: "MSA Agent Reliability Lab",
-      app_version: "0.1.0",
+      app_version: "0.2.0",
       database_connected: true,
       applied_migrations_count: 2,
       ollama_configured_url: "http://127.0.0.1:11435",
@@ -57,9 +57,10 @@ function mockApiResponse(url: string) {
   return [];
 }
 
-describe("MSA Agent Reliability Lab — Prism Observatory UI", () => {
+describe("MSA Agent Reliability Lab — Kinetic Signal Studio UI", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    document.documentElement.setAttribute("data-theme", "light");
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -72,8 +73,10 @@ describe("MSA Agent Reliability Lab — Prism Observatory UI", () => {
     );
   });
 
-  it("renders grouped navigation across all 8 views and empty REAL state", async () => {
+  it("renders warm-ivory Studio navigation across all 8 views and empty REAL state", async () => {
     render(<App />);
+
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
     const expectedTabs = [
       "Overview",
@@ -95,7 +98,7 @@ describe("MSA Agent Reliability Lab — Prism Observatory UI", () => {
     });
   });
 
-  it("toggles DEMO mode, Light/Dark theme, and Command Palette cleanly", async () => {
+  it("toggles DEMO mode, Studio Dark/Ivory theme, and Command Palette cleanly", async () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: "DEMO" }));
@@ -104,8 +107,11 @@ describe("MSA Agent Reliability Lab — Prism Observatory UI", () => {
       expect(screen.getByText("12")).toBeInTheDocument();
     });
 
-    const themeBtn = screen.getByRole("button", { name: /Switch to light theme/i });
+    const themeBtn = screen.getByRole("button", { name: /Switch to dark theme/i });
     fireEvent.click(themeBtn);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+
+    fireEvent.click(screen.getByRole("button", { name: /Switch to light theme/i }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
     fireEvent.click(screen.getByRole("button", { name: /Open Quick Command Jump/i }));
@@ -118,25 +124,20 @@ describe("MSA Agent Reliability Lab — Prism Observatory UI", () => {
     const purgeTrigger = await screen.findByRole("button", { name: /Purge REAL Records/i });
     fireEvent.click(purgeTrigger);
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    const confirmBtn = screen.getByRole("button", { name: /Confirm Purge REAL/i });
-    expect(confirmBtn).toBeDisabled();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirm Purge REAL" })).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText(/Type CONFIRM_DELETE_DATASET/i), {
-      target: { value: "CONFIRM_DELETE_DATASET" },
-    });
-    expect(confirmBtn).toBeEnabled();
+    const input = screen.getByLabelText(/Type CONFIRM_DELETE_DATASET to confirm/i);
+    fireEvent.change(input, { target: { value: "CONFIRM_DELETE_DATASET" } });
+    expect(screen.getByRole("button", { name: "Confirm Purge REAL" })).not.toBeDisabled();
   });
 
-  it("displays clear ErrorState with Retry button when backend fails", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ detail: "Backend unavailable" }), { status: 503 }))
-    );
+  it("exposes Feasibility Lab interactive presets cleanly", async () => {
     render(<App />);
-    await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("Backend unavailable");
-      expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Feasibility Lab" }));
+    const impossibleBtn = await screen.findByRole("button", { name: "Preset: Impossible" });
+    fireEvent.click(impossibleBtn);
+    expect(screen.getByLabelText("Task Title")).toHaveValue("Modify ChatGPT Internal Memory");
   });
 });

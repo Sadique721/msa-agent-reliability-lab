@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Concept B — Immersive Signal Lab | MSA Agent Reliability Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ivory: #fff7ec;
+        --paper: #fffdf8;
+        --ink: #211a24;
+        --ink-muted: #5e5063;
+        --tangerine: #ff702e;
+        --coral: #ff496c;
+        --pink: #e94b9b;
+        --lime: #d9f65b;
+        --teal: #00b89c;
+        --marigold: #ffc845;
+        --stage: #1f1722;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--ivory);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        overflow-x: hidden;
+      }
+      .mono { font-family: "JetBrains Mono", monospace; }
+      .display { font-family: "Syne", sans-serif; }
+
+      .studio-dock {
+        max-width: 1420px;
+        margin: 18px auto 0;
+        padding: 12px 22px;
+        border-radius: 999px;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: 0 6px 0 rgba(33, 26, 36, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .brand-lockup { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+      .brand-orb {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: conic-gradient(from 45deg, var(--tangerine), var(--coral), var(--pink), var(--marigold), var(--teal), var(--tangerine));
+        border: 2px solid var(--ink);
+      }
+      .dock-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+      .dock-pill {
+        border: 1.5px solid transparent;
+        background: transparent;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 0.82rem;
+        padding: 7px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .dock-pill.active {
+        background: var(--lime);
+        border-color: var(--ink);
+      }
+
+      .studio-canvas-shell {
+        max-width: 1420px;
+        margin: 18px auto;
+        padding: 0 18px 28px;
+      }
+      .hero-stage {
+        position: relative;
+        border-radius: 28px;
+        border: 2.5px solid var(--ink);
+        background:
+          radial-gradient(circle at 20% 20%, rgba(255, 112, 46, 0.24), transparent 44%),
+          radial-gradient(circle at 82% 24%, rgba(0, 184, 156, 0.22), transparent 46%),
+          radial-gradient(circle at 60% 88%, rgba(233, 75, 155, 0.2), transparent 50%),
+          var(--stage);
+        color: var(--ivory);
+        min-height: 540px;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 0.92fr 1.08fr;
+      }
+      .stage-copy {
+        position: relative;
+        z-index: 4;
+        padding: 42px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(217, 246, 91, 0.16);
+        border: 1px solid var(--lime);
+        color: var(--lime);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+      h1 {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2.4rem, 4.1vw, 3.85rem);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+        margin: 18px 0 16px;
+      }
+      .highlight-tang { color: var(--tangerine); }
+      .highlight-lime { color: var(--lime); }
+
+      .node-selector-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .node-btn {
+        border: 1.5px solid rgba(255, 247, 236, 0.28);
+        background: rgba(255, 247, 236, 0.08);
+        color: var(--ivory);
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .node-btn.active {
+        background: var(--tangerine);
+        border-color: var(--marigold);
+        color: var(--ink);
+      }
+
+      .stage-3d-wrap {
+        position: relative;
+        min-height: 520px;
+      }
+      #signal-network-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .stage-hud {
+        position: absolute;
+        right: 22px;
+        bottom: 22px;
+        background: rgba(33, 26, 36, 0.88);
+        border: 1.5px solid var(--marigold);
+        border-radius: 16px;
+        padding: 12px 16px;
+        max-width: 280px;
+        font-size: 0.8rem;
+      }
+
+      .portal-strip {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .portal-tile {
+        border-radius: 20px;
+        border: 2px solid var(--ink);
+        padding: 18px;
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 152px;
+      }
+      .portal-tile.orange { background: #ffe4d5; }
+      .portal-tile.coral { background: #ffe0e7; }
+      .portal-tile.yellow { background: #fff1c7; }
+      .portal-tile.lime { background: #f2fccc; }
+      .portal-tile.teal { background: #d6faf3; }
+      .tile-val { font-size: 2.15rem; font-weight: 800; letter-spacing: -0.04em; }
+    </style>
+  </head>
+  <body>
+    <header class="studio-dock">
+      <div class="brand-lockup">
+        <span class="brand-orb"></span>
+        <span>KINETIC SIGNAL STUDIO</span>
+        <span class="mono" style="background:var(--marigold); padding:3px 9px; border-radius:999px; font-size:0.72rem; border:1.5px solid var(--ink);">CONCEPT B</span>
+      </div>
+      <nav class="dock-pills">
+        <button class="dock-pill active">Observatory</button>
+        <button class="dock-pill">Feasibility</button>
+        <button class="dock-pill">Loop Signals</button>
+        <button class="dock-pill">Instruction Vault</button>
+        <button class="dock-pill">Eval Matrix</button>
+        <button class="dock-pill">Evidence</button>
+      </nav>
+      <div class="mono" style="font-size:0.78rem; font-weight:700; padding:6px 12px; border:1.5px solid var(--ink); border-radius:999px; background:var(--teal); color:white;">LIVE DEMO STATE</div>
+    </header>
+
+    <main class="studio-canvas-shell">
+      <section class="hero-stage">
+        <div class="stage-copy">
+          <div>
+            <span class="kicker mono">INTERACTIVE 3D SIGNAL NETWORK // LIVE TOPOLOGY</span>
+            <h1>Don't Trust AI Promises. <span class="highlight-tang">Measure</span> <span class="highlight-lime">Signal Behaviour.</span></h1>
+            <p style="color:#e9dfd5; font-size:1rem; line-height:1.55; max-width:46ch;">
+              Real-time spatial signal map across all five reliability modules—Feasibility Gate, Loop Guard, Instruction Vault, Evaluation Engine, and Scrubbed Evidence Center.
+            </p>
+            <div class="node-selector-strip">
+              <button class="node-btn active" data-focus="0">A: Feasibility</button>
+              <button class="node-btn" data-focus="1">B: Loop Guard</button>
+              <button class="node-btn" data-focus="2">C: Vault</button>
+              <button class="node-btn" data-focus="3">D: Eval Engine</button>
+              <button class="node-btn" data-focus="4">E: Evidence</button>
+            </div>
+          </div>
+          <div class="mono" style="font-size:0.78rem; color:var(--marigold); margin-top:20px;">
+            SIGNAL PACKETS ACTIVE: 12 SCENARIOS • CAMERA PARALLAX + NODE FOCUS ENABLED
+          </div>
+        </div>
+
+        <div class="stage-3d-wrap">
+          <div id="signal-network-canvas"></div>
+          <div class="stage-hud">
+            <div class="mono" style="color:var(--lime); font-weight:700; margin-bottom:4px;">SELECTED SIGNAL NODE</div>
+            <div id="hud-text" style="color:#fff7ec;">Feasibility Gate: 3 infeasible promises rejected cleanly before execution.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="portal-strip">
+        <article class="portal-tile orange">
+          <div class="mono" style="font-size:0.72rem; font-weight:700;">MODULE A // FEASIBILITY</div>
+          <div class="tile-val">7 Checks</div>
+          <div style="font-size:0.82rem;">4 rejected • 1 constrained • 1 clean</div>
+        </article>
+        <article class="portal-tile coral">
+          <div class="mono" style="font-size:0.72rem; font-weight:700;">MODULE B // LOOP GUARD</div>
+          <div class="tile-val">5 Halts</div>
+          <div style="font-size:0.82rem;">Zero false-positive pagination locks</div>
+        </article>
+        <article class="portal-tile yellow">
+          <div class="mono" style="font-size:0.72rem; font-weight:700;">MODULE C // VAULT</div>
+          <div class="tile-val">5 Active</div>
+          <div style="font-size:0.82rem;">1 equal-priority tie flagged cleanly</div>
+        </article>
+        <article class="portal-tile lime">
+          <div class="mono" style="font-size:0.72rem; font-weight:700;">MODULE D // BENCHMARK</div>
+          <div class="tile-val">12 / 12</div>
+          <div style="font-size:0.82rem;">100% deterministic • LLM NOT RUN</div>
+        </article>
+        <article class="portal-tile teal">
+          <div class="mono" style="font-size:0.72rem; font-weight:700;">MODULE E // EVIDENCE</div>
+          <div class="tile-val">Scrubbed</div>
+          <div style="font-size:0.82rem;">JSON / MD / CSV provenance verified</div>
+        </article>
+      </section>
+    </main>
+
+    <script type="module">
+      import * as THREE from "three";
+
+      const container = document.getElementById("signal-network-canvas");
+      const width = container.clientWidth || 720;
+      const height = container.clientHeight || 520;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+      camera.position.set(0, 1.3, 8.2);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height);
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xfff7ec, 1.1));
+      const key = new THREE.PointLight(0xff702e, 45, 25);
+      key.position.set(4, 4, 4);
+      const fill = new THREE.PointLight(0x00b89c, 40, 25);
+      fill.position.set(-4, -2, 4);
+      scene.add(key, fill);
+
+      const specs = [
+        { pos: [-2.6, 1.2, 0.5], color: 0xff702e, msg: "Feasibility Gate: 3 infeasible promises rejected before build." },
+        { pos: [-1.1, -1.35, 1.1], color: 0xff496c, msg: "Loop Guard: Repeated pytest calls and stuck hashes halted." },
+        { pos: [0.0, 1.65, -0.4], color: 0xffc845, msg: "Instruction Vault: Security rank beats Preference; tie flagged." },
+        { pos: [1.5, -1.1, 0.8], color: 0xd9f65b, msg: "Evaluation Engine: 12/12 deterministic assertions verified." },
+        { pos: [2.75, 0.95, -0.2], color: 0x00b89c, msg: "Evidence Center: Scrubbed JSON/Markdown provenance locked." },
+      ];
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      // Core reliability hub
+      const hubGeo = new THREE.IcosahedronGeometry(0.85, 1);
+      const hubMat = new THREE.MeshStandardMaterial({ color: 0xe94b9b, emissive: 0x5c1138, wireframe: true });
+      const hub = new THREE.Mesh(hubGeo, hubMat);
+      group.add(hub);
+
+      const nodes = specs.map((s) => {
+        const g = new THREE.OctahedronGeometry(0.42, 1);
+        const m = new THREE.MeshStandardMaterial({ color: s.color, emissive: s.color, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.5 });
+        const mesh = new THREE.Mesh(g, m);
+        mesh.position.set(...s.pos);
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.62, 0.025, 10, 48),
+          new THREE.MeshBasicMaterial({ color: s.color })
+        );
+        mesh.add(halo);
+        group.add(mesh);
+        return mesh;
+      });
+
+      const curves = [];
+      for (let i = 0; i < specs.length; i++) {
+        const start = new THREE.Vector3(...specs[i].pos);
+        const next = new THREE.Vector3(...specs[(i + 1) % specs.length].pos);
+        const mid = start.clone().lerp(next, 0.5).add(new THREE.Vector3(0, 0.65, 0.5));
+        const curve = new THREE.QuadraticBezierCurve3(start, mid, next);
+        curves.push(curve);
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 32, 0.032, 8, false),
+          new THREE.MeshBasicMaterial({ color: specs[i].color, transparent: true, opacity: 0.72 })
+        );
+        group.add(tube);
+
+        const spokeCurve = new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), start);
+        const spoke = new THREE.Mesh(
+          new THREE.TubeGeometry(spokeCurve, 12, 0.018, 6, false),
+          new THREE.MeshBasicMaterial({ color: 0xfff7ec, transparent: true, opacity: 0.35 })
+        );
+        group.add(spoke);
+      }
+
+      const packets = curves.map((curve, idx) => {
+        const p = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 12, 12),
+          new THREE.MeshBasicMaterial({ color: 0xd9f65b })
+        );
+        group.add(p);
+        return { mesh: p, curve, offset: idx * 0.2 };
+      });
+
+      const pCount = 160;
+      const posArr = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        posArr[i * 3] = (Math.random() - 0.5) * 12;
+        posArr[i * 3 + 1] = (Math.random() - 0.5) * 7;
+        posArr[i * 3 + 2] = (Math.random() - 0.5) * 6;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+      const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xffc845, size: 0.05, transparent: true, opacity: 0.65 }));
+      group.add(stars);
+
+      let targetFocus = 0;
+      document.querySelectorAll(".node-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".node-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          targetFocus = Number(btn.dataset.focus);
+          document.getElementById("hud-text").textContent = specs[targetFocus].msg;
+        });
+      });
+
+      let t = 0;
+      function animate() {
+        t += 0.01;
+        hub.rotation.y = t * 0.8;
+        hub.rotation.x = Math.sin(t) * 0.3;
+        group.rotation.y = Math.sin(t * 0.35) * 0.35 - specs[targetFocus].pos[0] * 0.08;
+        nodes.forEach((n, idx) => {
+          n.rotation.y = t * 1.1;
+          n.scale.setScalar(idx === targetFocus ? 1.28 : 1.0);
+        });
+        packets.forEach((pk) => {
+          const u = (t * 0.35 + pk.offset) % 1;
+          pk.mesh.position.copy(pk.curve.getPoint(u));
+        });
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+    </script>
+  </body>
+</html>

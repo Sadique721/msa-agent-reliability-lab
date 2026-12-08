@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "./components/AppShell";
-import { ErrorState, ToastBanner } from "./components/ObservatoryUi";
+import { ErrorState, ToastBanner } from "./components/StudioUi";
 import { EvaluationStudioPage } from "./pages/EvaluationStudioPage";
 import { EvidenceCenterPage } from "./pages/EvidenceCenterPage";
 import { ExecutionHistoryPage } from "./pages/ExecutionHistoryPage";
@@ -32,10 +32,10 @@ export default function App() {
   const [mode, setMode] = useState<DatasetMode>("REAL");
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window !== "undefined") {
-      const saved = window.localStorage.getItem("msa-lab-theme");
+      const saved = window.localStorage.getItem("msa-lab-studio-theme");
       if (saved === "light" || saved === "dark") return saved;
     }
-    return "dark";
+    return "light";
   });
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {
-      window.localStorage.setItem("msa-lab-theme", theme);
+      window.localStorage.setItem("msa-lab-studio-theme", theme);
     } catch {
       // Ignore storage failures in restricted contexts.
     }
@@ -116,7 +116,10 @@ export default function App() {
   return (
     <AppShell
       activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={(tab) => {
+        setActiveTab(tab);
+        setToastMsg(null);
+      }}
       mode={mode}
       onChangeMode={setMode}
       theme={theme}

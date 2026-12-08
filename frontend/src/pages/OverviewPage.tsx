@@ -1,234 +1,390 @@
+import { useMemo, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { SignalNetworkStage } from "../components/SignalNetworkStage";
+import { buildSignalNodes } from "../components/signalNodes";
 import {
+  BenchmarkRingChart,
   EmptyState,
-  EvidenceCard,
-  EvaluationRadialChart,
-  LoadingState,
-  MetricCard,
-  PageHeader,
-  SpectrumBarGauge,
+  SignalBarGauge,
   StatusBadge,
-  TrustTierBadge,
   toneForStatus,
-} from "../components/ObservatoryUi";
-import { PrismHeroObservatory } from "../components/PrismHeroObservatory";
+} from "../components/StudioUi";
 import type { DatasetMode, HealthStatus, NavTab, OverviewMetrics } from "../types/api";
 
 export function OverviewPage({
   mode,
   overview,
   health,
-  onSeedDemo,
   onNavigate,
+  onSeedDemo,
   busy,
 }: {
   mode: DatasetMode;
   overview: OverviewMetrics | null;
   health: HealthStatus | null;
-  onSeedDemo: () => void;
   onNavigate: (tab: NavTab) => void;
+  onSeedDemo: () => void;
   busy: boolean;
 }) {
-  if (!overview) {
-    return (
-      <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-        <PageHeader
-          section="Overview"
-          title="Reliability Control Observatory"
-          subtitle="Loading verified metrics from SQLite persistence..."
-        />
-        <LoadingState />
-      </div>
-    );
-  }
+  const [selectedNode, setSelectedNode] = useState(0);
 
-  const totalTests = overview.passed_tests + overview.failed_tests;
-  const adherenceLabel =
-    overview.instruction_adherence_rate !== null
-      ? `${Math.round(overview.instruction_adherence_rate * 100)}%`
-      : "No Eval Run";
+  const signalNodes = useMemo(() => buildSignalNodes(overview, mode), [overview, mode]);
+  const activeNodeSpec = signalNodes[selectedNode] ?? signalNodes[0];
 
-  const hasAnyData =
-    overview.total_evaluation_runs > 0 ||
-    overview.total_feasibility_assessments > 0 ||
-    overview.total_execution_runs > 0 ||
-    overview.total_instructions > 0;
+  const isEmptyWorkspace =
+    overview !== null &&
+    overview.total_evaluation_runs === 0 &&
+    overview.total_feasibility_assessments === 0 &&
+    overview.total_execution_runs === 0 &&
+    overview.total_instructions === 0;
+
+  const decisionEntries = Object.entries(overview?.feasibility_decisions ?? {});
+  const totalDecisions = Math.max(
+    1,
+    decisionEntries.reduce((acc, [, c]) => acc + c, 0)
+  );
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <PageHeader
-        section="Overview"
-        title="Reliability Control Observatory"
-        subtitle="Real-time deterministic telemetry across Feasibility, Loops, Persistent Instructions, and Benchmarks."
-        actions={<TrustTierBadge tier={mode === "DEMO" ? "DEMO_ONLY" : hasAnyData ? "VERIFIED" : "NOT_RUN"} />}
-      />
+      {/* Interactive Large-Scale 3D Signal Network Stage */}
+      <section className="kss-hero-stage" aria-label="Interactive AI Reliability Signal Network Stage">
+        <div className="kss-hero-copy">
+          <div>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
+              <StatusBadge label="KINETIC SIGNAL STUDIO" tone="marigold" />
+              <StatusBadge label={`${mode} WORKSPACE`} tone={mode === "DEMO" ? "tangerine" : "teal"} />
+              <StatusBadge label={health?.status?.toUpperCase() ?? "CHECKING"} tone="lime" />
+            </div>
 
-      <PrismHeroObservatory
-        mode={mode}
-        overview={overview}
-        onPrimaryAction={() =>
-          mode === "DEMO" && overview.total_evaluation_runs === 0
-            ? onSeedDemo()
-            : onNavigate("evaluations")
-        }
-      />
+            <h1>
+              Don't Trust AI Promises.{" "}
+              <span style={{ color: "var(--kss-tangerine)" }}>Measure</span>{" "}
+              <span className="kss-serif-em" style={{ color: "var(--kss-lime)" }}>
+                Signal Behaviour.
+              </span>
+            </h1>
 
-      <div className="stat-grid">
-        <MetricCard
-          title="Evaluation Runs"
-          value={overview.total_evaluation_runs}
-          badge={mode}
-          tone={mode === "DEMO" ? "amber" : "violet"}
-          subtitle="Reproducible benchmark executions"
-          accentGradient="linear-gradient(90deg, var(--accent-violet), var(--accent-cyan))"
-        />
-        <MetricCard
-          title="Passed Tests"
-          value={overview.passed_tests}
-          badge={totalTests > 0 ? `${Math.round((overview.passed_tests / totalTests) * 100)}%` : "EMPTY"}
-          tone={overview.passed_tests > 0 ? "teal" : "muted"}
-          subtitle={`Failed tests: ${overview.failed_tests}`}
-          accentGradient="linear-gradient(90deg, var(--accent-teal), var(--accent-cyan))"
-        />
-        <MetricCard
-          title="Instruction Adherence"
-          value={adherenceLabel}
-          badge={overview.open_instruction_conflicts > 0 ? `${overview.open_instruction_conflicts} CONFLICTS` : "DETERMINISTIC"}
-          tone={overview.open_instruction_conflicts > 0 ? "coral" : "violet"}
-          subtitle={`${overview.active_instructions} active / ${overview.supplied_to_model_instructions} supplied`}
-          accentGradient="linear-gradient(90deg, var(--accent-violet), var(--accent-coral))"
-        />
-        <MetricCard
-          title="Detected Loops"
-          value={overview.detected_loops}
-          badge={`RECOVERY: ${overview.recovery_attempts}`}
-          tone={overview.detected_loops > 0 ? "amber" : "teal"}
-          subtitle={`Unverified completion claims: ${overview.unverified_completion_claims}`}
-          accentGradient="linear-gradient(90deg, var(--accent-amber), var(--accent-coral))"
-        />
-        <MetricCard
-          title="Recent Regressions"
-          value={overview.recent_regressions}
-          badge={overview.recent_regressions === 0 ? "STABLE" : "REGRESSED"}
-          tone={overview.recent_regressions === 0 ? "teal" : "coral"}
-          subtitle={`Active model: ${overview.active_model}`}
-          accentGradient="linear-gradient(90deg, var(--accent-cyan), var(--accent-teal))"
-        />
-        <MetricCard
-          title="System Health"
-          value={(health?.status ?? overview.system_health).toUpperCase()}
-          badge={`MIGRATIONS: ${health?.applied_migrations_count ?? "?"}`}
-          tone="teal"
-          subtitle={`Target: ${overview.configured_ollama_url}`}
-          accentGradient="linear-gradient(90deg, var(--accent-teal), var(--accent-violet))"
-        />
-      </div>
+            <p style={{ margin: "14px 0 0", color: "#e8dce7", fontSize: "0.97rem", lineHeight: 1.55, maxWidth: "48ch" }}>
+              Explore the spatial telemetry topology uniting Feasibility Intelligence, Loop Guardrails, Immutable Vault Policies, 12-Category Evaluation Benchmarks, and Scrubbed Evidence Exports.
+            </p>
 
-      {!hasAnyData ? (
-        <EvidenceCard
-          title={mode === "DEMO" ? "Empty Demo Workspace" : "Empty Real Evaluation Workspace"}
-          subtitle="All displayed metrics strictly reflect persisted SQLite records—zero synthetic placeholders are injected into REAL mode."
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "18px" }}>
+              {signalNodes.map((node, idx) => {
+                const isSelected = selectedNode === idx;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    className={`kss-btn ${isSelected ? "kss-btn-lime" : ""}`}
+                    style={{
+                      minHeight: "34px",
+                      padding: "6px 11px",
+                      fontSize: "0.78rem",
+                      background: isSelected ? "var(--kss-lime)" : "rgba(255, 247, 236, 0.1)",
+                      color: isSelected ? "#211a24" : "#fff7ec",
+                      borderColor: isSelected ? "#d9f65b" : "rgba(255, 247, 236, 0.28)",
+                      boxShadow: "none",
+                    }}
+                    onClick={() => setSelectedNode(idx)}
+                  >
+                    {node.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              type="button"
+              className="kss-btn kss-btn-tangerine"
+              onClick={() => onNavigate("evaluations")}
+            >
+              Open Evaluation Studio
+              <ArrowUpRight size={16} />
+            </button>
+            <button
+              type="button"
+              className="kss-btn"
+              style={{ background: "rgba(255, 247, 236, 0.12)", color: "#fff7ec", borderColor: "rgba(255, 247, 236, 0.35)", boxShadow: "none" }}
+              onClick={() => onNavigate(activeNodeSpec.id)}
+            >
+              Inspect {activeNodeSpec.shortLabel}
+            </button>
+          </div>
+        </div>
+
+        <div className="kss-stage-canvas-box">
+          <SignalNetworkStage
+            nodesSpec={signalNodes}
+            selectedIndex={selectedNode}
+            onSelectIndex={setSelectedNode}
+          />
+          <div className="kss-stage-hud">
+            <div className="mono" style={{ color: "var(--kss-lime)", fontWeight: 700, fontSize: "0.72rem", marginBottom: "4px" }}>
+              NODE TELEMETRY // {activeNodeSpec.title.toUpperCase()}
+            </div>
+            <div style={{ fontSize: "0.82rem", color: "#fff7ec" }}>{activeNodeSpec.statusDetail}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5-Module Color-Signature Portal Strip */}
+      <section className="kss-portal-deck" aria-label="Five Reliability Module Portals">
+        <button
+          type="button"
+          className="kss-slab tint-tangerine"
+          style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "148px" }}
+          onClick={() => onNavigate("feasibility")}
         >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+            <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700 }}>MODULE A // FEASIBILITY</span>
+            <ArrowUpRight size={15} />
+          </div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "2.1rem", fontWeight: 800, margin: "8px 0 4px" }}>
+            {overview?.total_feasibility_assessments ?? 0}
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--kss-ink-soft)" }}>
+            Constraint-gated requirement checks
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="kss-slab tint-coral"
+          style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "148px" }}
+          onClick={() => onNavigate("loops")}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+            <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700 }}>MODULE B // LOOP GUARD</span>
+            <ArrowUpRight size={15} />
+          </div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "2.1rem", fontWeight: 800, margin: "8px 0 4px" }}>
+            {overview?.detected_loops ?? 0}
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--kss-ink-soft)" }}>
+            Halted loops • {overview?.unverified_completion_claims ?? 0} unverified claims
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="kss-slab tint-marigold"
+          style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "148px" }}
+          onClick={() => onNavigate("vault")}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+            <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700 }}>MODULE C // VAULT</span>
+            <ArrowUpRight size={15} />
+          </div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "2.1rem", fontWeight: 800, margin: "8px 0 4px" }}>
+            {overview?.instruction_adherence_rate === null || overview?.instruction_adherence_rate === undefined
+              ? `${overview?.active_instructions ?? 0} Rules`
+              : `${Math.round(overview.instruction_adherence_rate * 100)}%`}
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--kss-ink-soft)" }}>
+            {overview?.supplied_to_model_instructions ?? 0} supplied • {overview?.open_instruction_conflicts ?? 0} conflicts
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="kss-slab tint-lime"
+          style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "148px" }}
+          onClick={() => onNavigate("evaluations")}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+            <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700 }}>MODULE D // PASSED TESTS</span>
+            <ArrowUpRight size={15} />
+          </div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "2.1rem", fontWeight: 800, margin: "8px 0 4px" }}>
+            {overview?.passed_tests ?? 0}
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--kss-ink-soft)" }}>
+            {overview?.total_evaluation_runs ?? 0} suite run(s) • Failed: {overview?.failed_tests ?? 0}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="kss-slab tint-teal"
+          style={{ textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "148px" }}
+          onClick={() => onNavigate("evidence")}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+            <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700 }}>MODULE E // SYSTEM HEALTH</span>
+            <ArrowUpRight size={15} />
+          </div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "1.8rem", fontWeight: 800, margin: "8px 0 4px" }}>
+            {overview?.system_health?.toUpperCase() ?? "HEALTHY"}
+          </div>
+          <div className="mono" style={{ fontSize: "0.74rem", color: "var(--kss-ink-soft)" }}>
+            {overview?.active_model ?? "deterministic-engine"}
+          </div>
+        </button>
+      </section>
+
+      {/* Honest REAL Empty State vs Populated Asymmetric Editorial Data Spread */}
+      {isEmptyWorkspace ? (
+        <section className="kss-slab">
+          <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
+            <div>
+              <h2 style={{ fontSize: "1.4rem" }}>
+                {mode === "DEMO" ? "Demo Evaluation Workspace Ready" : "Real Evaluation Workspace Standing By"}
+              </h2>
+              <p style={{ margin: "4px 0 0", fontSize: "0.9rem", color: "var(--kss-ink-soft)" }}>
+                Displayed counters come strictly from persisted SQLite tables—zero synthetic data is ever invented in {mode} mode.
+              </p>
+            </div>
+            <StatusBadge label={`STRICT ${mode} ISOLATION`} tone={mode === "DEMO" ? "marigold" : "teal"} />
+          </div>
+
           <EmptyState
             title="No reliability records recorded yet"
-            description={
-              mode === "DEMO"
-                ? "Seed the isolated DEMO dataset to explore Scenarios A through E without installing an external LLM."
-                : "Run your first Feasibility assessment, Loop trace check, Instruction rule, or 12-category Evaluation suite—or switch to DEMO mode to inspect sample runs."
-            }
+            description="Run a deterministic Feasibility assessment, evaluate a Loop trace, store an Instruction rule, run the 12-Category Evaluation Suite—or switch to DEMO mode for isolated sample exploration."
             action={
-              <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
-                {mode === "DEMO" ? (
-                  <button type="button" className="btn btn-prism" disabled={busy} onClick={onSeedDemo}>
-                    Seed Built-In Demo Dataset
-                  </button>
-                ) : (
-                  <>
-                    <button type="button" className="btn btn-prism" onClick={() => onNavigate("evaluations")}>
-                      Run 12-Category Evaluation
-                    </button>
-                    <button type="button" className="btn" onClick={() => onNavigate("feasibility")}>
-                      Open Feasibility Lab
-                    </button>
-                  </>
-                )}
-              </div>
+              <>
+                <button
+                  type="button"
+                  className="kss-btn kss-btn-lime"
+                  onClick={() => onNavigate("evaluations")}
+                >
+                  Run 12-Category Evaluation
+                </button>
+                <button
+                  type="button"
+                  className="kss-btn kss-btn-tangerine"
+                  onClick={() => onNavigate("feasibility")}
+                >
+                  Open Feasibility Lab
+                </button>
+                <button
+                  type="button"
+                  className="kss-btn"
+                  disabled={busy}
+                  onClick={onSeedDemo}
+                >
+                  Seed Built-In Demo Dataset
+                </button>
+              </>
             }
           />
-        </EvidenceCard>
+        </section>
       ) : (
-        <div className="two-col-grid">
-          <EvidenceCard
-            title="Test & Loop Telemetry Distribution"
-            subtitle={`Calculated directly from ${mode} database rows`}
-            actions={<StatusBadge label="LIVE SQLITE" tone="cyan" />}
-          >
+        <section className="kss-asymmetric-60-40">
+          <div className="kss-slab">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
+              <div>
+                <h2 style={{ fontSize: "1.35rem" }}>Test &amp; Loop Telemetry Distribution</h2>
+                <p style={{ margin: "4px 0 0", fontSize: "0.86rem", color: "var(--kss-ink-soft)" }}>
+                  Calculated live from {mode} database records ({health?.applied_migrations_count ?? 2} WAL migrations active).
+                </p>
+              </div>
+              <StatusBadge label="LIVE SQLITE" tone="teal" />
+            </div>
+
             <div style={{ marginBottom: "18px" }}>
-              <EvaluationRadialChart
-                passed={overview.passed_tests}
-                failed={overview.failed_tests}
+              <BenchmarkRingChart
+                passed={overview?.passed_tests ?? 0}
+                failed={overview?.failed_tests ?? 0}
                 label="Deterministic Benchmark Health"
               />
             </div>
-            <SpectrumBarGauge
-              label="Monitored Runs Halted by Loop Guard"
-              value={overview.detected_loops}
-              max={Math.max(1, overview.total_execution_runs)}
-              color="var(--accent-amber)"
-            />
-            <SpectrumBarGauge
-              label="Instructions Verified as Supplied to Model"
-              value={overview.supplied_to_model_instructions}
-              max={Math.max(1, overview.total_instructions)}
-              color="var(--accent-cyan)"
-            />
-          </EvidenceCard>
 
-          <EvidenceCard
-            title="Feasibility Decisions Breakdown"
-            subtitle={`Total assessments in ${mode}: ${overview.total_feasibility_assessments}`}
-            actions={
-              <button type="button" className="btn btn-ghost" onClick={() => onNavigate("feasibility")}>
+            <SignalBarGauge
+              label="Monitored Runs Halted by Loop Guard"
+              value={overview?.detected_loops ?? 0}
+              max={Math.max(1, overview?.total_execution_runs ?? 1)}
+              color="var(--kss-coral)"
+            />
+            <SignalBarGauge
+              label="Instructions Verified as Supplied to Model"
+              value={overview?.supplied_to_model_instructions ?? 0}
+              max={Math.max(1, overview?.total_instructions ?? 1)}
+              color="var(--kss-tangerine)"
+            />
+          </div>
+
+          <div className="kss-slab tint-marigold flat" style={{ background: "var(--kss-paper)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "12px", flexWrap: "wrap" }}>
+              <div>
+                <h2 style={{ fontSize: "1.3rem" }}>Feasibility Decisions Breakdown</h2>
+                <p style={{ margin: "4px 0 0", fontSize: "0.84rem", color: "var(--kss-ink-soft)" }}>
+                  Total assessments in {mode}: {overview?.total_feasibility_assessments ?? 0}
+                </p>
+              </div>
+              <button type="button" className="kss-btn" onClick={() => onNavigate("feasibility")}>
                 Assess Idea
               </button>
-            }
-          >
-            {Object.keys(overview.feasibility_decisions).length === 0 ? (
+            </div>
+
+            {decisionEntries.length === 0 ? (
               <EmptyState
                 title="No feasibility runs yet"
-                description="Use Feasibility Lab to test impossible, risky, underspecified, or valid requirements."
-                action={
-                  <button type="button" className="btn btn-prism" onClick={() => onNavigate("feasibility")}>
-                    Test a Requirement
-                  </button>
-                }
+                description="Use Feasibility Lab to probe impossible, constrained, unclear, or valid ideas."
               />
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                {Object.entries(overview.feasibility_decisions).map(([decision, count]) => (
-                  <div
-                    key={decision}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "8px",
-                      flexWrap: "wrap",
-                      padding: "10px 14px",
-                      borderRadius: "10px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                    }}
-                  >
-                    <StatusBadge label={decision} tone={toneForStatus(decision)} />
-                    <span className="mono" style={{ fontWeight: 700, fontSize: "1rem" }}>
-                      {count}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <>
+                <div
+                  style={{
+                    display: "flex",
+                    height: "20px",
+                    borderRadius: "9999px",
+                    border: "2px solid var(--kss-border)",
+                    overflow: "hidden",
+                    marginBottom: "14px",
+                  }}
+                  aria-label="Proportional Feasibility Verdict Distribution"
+                >
+                  {decisionEntries.map(([decision, count]) => {
+                    const tone = toneForStatus(decision);
+                    const bg =
+                      tone === "coral"
+                        ? "var(--kss-coral)"
+                        : tone === "teal"
+                          ? "var(--kss-teal)"
+                          : "var(--kss-marigold)";
+                    return (
+                      <div
+                        key={`bar-${decision}`}
+                        style={{
+                          width: `${(count / totalDecisions) * 100}%`,
+                          background: bg,
+                          borderRight: "1px solid var(--kss-border)",
+                        }}
+                        title={`${decision}: ${count}`}
+                      />
+                    );
+                  })}
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  {decisionEntries.map(([decision, count]) => (
+                    <div
+                      key={decision}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: "8px",
+                        padding: "9px 12px",
+                        borderRadius: "12px",
+                        background: "var(--kss-surface-muted)",
+                        border: "1.5px solid var(--kss-border)",
+                      }}
+                    >
+                      <StatusBadge label={decision} tone={toneForStatus(decision)} />
+                      <span className="mono" style={{ fontWeight: 800, fontSize: "1rem" }}>
+                        {count}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
-          </EvidenceCard>
-        </div>
+          </div>
+        </section>
       )}
     </div>
   );

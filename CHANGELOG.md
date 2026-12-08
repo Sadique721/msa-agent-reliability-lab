@@ -2,6 +2,15 @@
 
 All notable changes to **MSA Agent Reliability Lab** are documented in this file.
 
+## [0.3.0] - 2026-12-08
+### Changed
+- **Radical UI/UX Transformation — Kinetic Signal Studio:** Replaced the dark Prism Observatory dashboard (`ObservatoryUi.tsx`, `PrismCoreCanvas.tsx`, `prism-tokens.css` removed) with a warm ivory (`#FFF7EC`) light-first expressive studio architecture (`kinetic-studio.css`, floating top dock in `AppShell.tsx`, `StudioUi.tsx`), plus a distinctly crafted Midnight Plum (`#1A131D`) Dark Studio theme.
+- **Interactive 5-Module 3D Signal Network:** Replaced the small rotating octahedron with [SignalNetworkCanvas.tsx](frontend/src/components/SignalNetworkCanvas.tsx) connecting Feasibility, Loop Guard, Instruction Vault, Evaluation Engine, and Evidence Center via curved Bezier conduits, travelling signal packets, pointer parallax, raycasted node focusing, and reduced-motion SVG topology fallback.
+- **Non-Repetitive Layouts Across All 8 Pages:** Customized every route (`Overview`, 3-stage `Feasibility Gate`, split-waterfall `Loop Monitor`, stacked precedence pyramid `Instruction Vault`, 12-tile outcome matrix `Evaluation Studio`, unified `Execution History`, export-plate `Evidence Center`, swatch-preview `Settings`).
+
+### Added
+- **Design Exploration & Dual Review Evidence Pack:** Added 3 standalone concepts in `frontend/design-explorations/`, [RADICAL_DESIGN_RESEARCH.md](docs/RADICAL_DESIGN_RESEARCH.md), [RADICAL_DESIGN_CONCEPTS.md](docs/RADICAL_DESIGN_CONCEPTS.md), [RADICAL_UI_IMPLEMENTATION.md](docs/RADICAL_UI_IMPLEMENTATION.md), [RADICAL_UI_VERIFICATION.md](docs/RADICAL_UI_VERIFICATION.md), [RADICAL_UI_LIMITATIONS.md](docs/RADICAL_UI_LIMITATIONS.md), and 22 PNG screenshots under `evidence/ui-ux-radical/`.
+
 ## [0.2.0] - 2026-12-08
 ### Changed
 - **Prism Observatory Visual Transformation:** Replaced `StitchUi.tsx` and `stitch.css` with [prism-tokens.css](frontend/src/styles/prism-tokens.css), [ObservatoryUi.tsx](frontend/src/components/ObservatoryUi.tsx), [PrismCoreCanvas.tsx](frontend/src/components/PrismCoreCanvas.tsx), and [PrismHeroObservatory.tsx](frontend/src/components/PrismHeroObservatory.tsx).
