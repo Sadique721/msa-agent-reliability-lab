@@ -51,7 +51,7 @@ export function OverviewPage({
         <div className="kss-hero-copy">
           <div>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
-              <StatusBadge label="KINETIC SIGNAL STUDIO" tone="marigold" />
+              <StatusBadge label="MSA AGENT RELIABILITY LAB" tone="marigold" />
               <StatusBadge label={`${mode} WORKSPACE`} tone={mode === "DEMO" ? "tangerine" : "teal"} />
               <StatusBadge label={health?.status?.toUpperCase() ?? "CHECKING"} tone="lime" />
             </div>

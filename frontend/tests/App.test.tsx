@@ -73,10 +73,15 @@ describe("MSA Agent Reliability Lab — Kinetic Signal Studio UI", () => {
     );
   });
 
-  it("renders warm-ivory Studio navigation across all 8 views and empty REAL state", async () => {
+  it("renders MSA Agent Reliability Lab header, footer, and navigation across all 8 views and empty REAL state", async () => {
     render(<App />);
 
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    const banner = screen.getByRole("banner");
+    const contentinfo = screen.getByRole("contentinfo");
+    expect(banner).toHaveTextContent("MSA Agent Reliability Lab");
+    expect(contentinfo).toHaveTextContent("MSA Agent Reliability Lab");
+    expect(screen.queryByText("Kinetic Lab")).not.toBeInTheDocument();
 
     const expectedTabs = [
       "Overview",

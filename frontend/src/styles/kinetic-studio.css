@@ -207,14 +207,22 @@ button, input, select, textarea {
 .kss-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
   flex-shrink: 0;
 }
 
+.kss-brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
 .kss-orb {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: conic-gradient(
     from 30deg,
@@ -245,8 +253,8 @@ button, input, select, textarea {
   background: transparent;
   color: var(--kss-ink-soft);
   font-weight: 700;
-  font-size: 0.72rem;
-  padding: 6px 8px;
+  font-size: 0.7rem;
+  padding: 5px 7px;
   border-radius: var(--radius-pill);
   cursor: pointer;
   display: inline-flex;
@@ -321,6 +329,27 @@ button, input, select, textarea {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  flex: 1 0 auto;
+}
+
+.kss-footer {
+  margin-top: auto;
+  padding: 0 22px 18px;
+}
+
+.kss-footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  background: var(--kss-paper);
+  border: 2px solid var(--kss-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--kss-shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 .kss-ticker {
@@ -740,6 +769,12 @@ button, input, select, textarea {
     border-radius: 18px;
     padding: 10px 12px;
     flex-wrap: wrap;
+  }
+  .kss-brand-name {
+    white-space: normal;
+  }
+  .kss-footer {
+    padding: 0 10px 14px;
   }
   .kss-main {
     padding: 14px 12px 32px;

@@ -86,7 +86,7 @@ export function AppShell({
     <MotionConfig reducedMotion="user">
       <div className="kss-app">
         <a href="#main-content" className="kss-skip-link">
-          Skip to studio workspace
+          Skip to MSA Agent Reliability Lab workspace
         </a>
 
         <div className="kss-header-wrap">
@@ -103,10 +103,10 @@ export function AppShell({
               </button>
               <span className="kss-orb" aria-hidden="true" />
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "0.9rem", lineHeight: 1.1 }}>
-                  Kinetic Lab
+                <div className="kss-brand-name">
+                  MSA Agent Reliability Lab
                 </div>
-                <div className="mono" style={{ fontSize: "0.66rem", color: "var(--kss-ink-muted)" }}>
+                <div className="mono" style={{ fontSize: "0.65rem", color: "var(--kss-ink-muted)" }}>
                   {health ? `API ${health.status.toUpperCase()}` : "LOCAL"}
                 </div>
               </div>
@@ -206,8 +206,8 @@ export function AppShell({
             />
             <aside className="kss-mobile-drawer" aria-label="Mobile Navigation Drawer">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.05rem" }}>
-                  Studio Views
+                <strong style={{ fontFamily: "var(--font-display)", fontSize: "0.98rem" }}>
+                  MSA Agent Reliability Lab
                 </strong>
                 <button
                   type="button"
@@ -271,12 +271,45 @@ export function AppShell({
           </motion.div>
         </main>
 
+        <footer className="kss-footer" aria-label="Primary Footer">
+          <div className="kss-footer-inner">
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+              <span className="kss-orb" style={{ width: "22px", height: "22px" }} aria-hidden="true" />
+              <div style={{ minWidth: 0 }}>
+                <strong style={{ fontFamily: "var(--font-display)", fontSize: "0.86rem" }}>
+                  MSA Agent Reliability Lab
+                </strong>
+                <div style={{ fontSize: "0.74rem", color: "var(--kss-ink-soft)" }}>
+                  Don&apos;t Trust AI Promises. Measure AI Behaviour.
+                </div>
+              </div>
+            </div>
+            <div
+              className="mono"
+              style={{
+                fontSize: "0.72rem",
+                color: "var(--kss-ink-muted)",
+                display: "flex",
+                gap: "10px",
+                flexWrap: "wrap",
+                alignItems: "center",
+              }}
+            >
+              <span>MSA Agent Reliability Lab</span>
+              <span>•</span>
+              <span>MODE: {mode}</span>
+              <span>•</span>
+              <span>{health ? `API ${health.status.toUpperCase()}` : "LOCAL"}</span>
+            </div>
+          </div>
+        </footer>
+
         {paletteOpen ? (
           <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick Navigation Command Palette">
             <div className="modal-panel">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-                <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.05rem" }}>
-                  Jump to Studio View
+                <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.02rem" }}>
+                  MSA Agent Reliability Lab
                 </strong>
                 <button type="button" className="kss-btn" onClick={() => setPaletteOpen(false)}>
                   Close
@@ -284,7 +317,7 @@ export function AppShell({
               </div>
               <input
                 className="input"
-                placeholder="Filter modules or tools..."
+                placeholder="Jump to MSA Agent Reliability Lab module..."
                 value={paletteQuery}
                 onChange={(e) => setPaletteQuery(e.target.value)}
                 autoFocus

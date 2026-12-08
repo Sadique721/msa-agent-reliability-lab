@@ -272,7 +272,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       }}
     >
       <div>
-        <strong style={{ color: "var(--kss-coral)" }}>Studio Error:</strong> {message}
+        <strong style={{ color: "var(--kss-coral)" }}>MSA Agent Reliability Lab Error:</strong> {message}
       </div>
       {onRetry ? (
         <button type="button" className="kss-btn" onClick={onRetry}>

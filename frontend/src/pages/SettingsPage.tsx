@@ -28,7 +28,7 @@ export function SettingsPage({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
       <ModuleMasthead
-        moduleTag="STUDIO CONFIGURATION & SANDBOXES"
+        moduleTag="MSA AGENT RELIABILITY LAB // SETTINGS"
         accentTone="teal"
         title="Environment,"
         emphasis="Palettes & Honesty."
@@ -39,9 +39,9 @@ export function SettingsPage({
       <section className="kss-slab">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
           <div>
-            <h2 style={{ fontSize: "1.22rem" }}>Appearance &amp; Studio Identity</h2>
+            <h2 style={{ fontSize: "1.22rem" }}>MSA Agent Reliability Lab // Theme System</h2>
             <p style={{ margin: "2px 0 0", fontSize: "0.84rem", color: "var(--kss-ink-soft)" }}>
-              Warm Ivory is our expressive default canvas; Dark Studio offers an independently tuned obsidian plum aesthetic.
+              Warm Ivory is our expressive default canvas; Dark Mode offers an independently tuned obsidian plum aesthetic.
             </p>
           </div>
           <TrustTierBadge tier="VERIFIED" />
@@ -65,7 +65,7 @@ export function SettingsPage({
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
               <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                <Sun size={16} /> Warm Ivory Studio (Default)
+                <Sun size={16} /> Warm Ivory (Default)
               </strong>
               <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700 }}>
                 {theme === "light" ? "ACTIVE" : "SELECT"}
@@ -95,7 +95,7 @@ export function SettingsPage({
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
               <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                <Moon size={16} /> Midnight Plum Studio (Dark)
+                <Moon size={16} /> Midnight Plum (Dark)
               </strong>
               <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700 }}>
                 {theme === "dark" ? "ACTIVE" : "SELECT"}

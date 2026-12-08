@@ -882,10 +882,34 @@ Engineered with **Spec-Driven Development (`github/spec-kit`)** principles by **
 </p>
 
 <p align="center">
-  <img src="https://github-stats-extended.vercel.app/api?username=Sadique721&show_icons=true&theme=tokyonight&hide_border=true&bg_color=1A131D&title_color=FF702E&icon_color=FFC845" alt="Sadique721 GitHub Stats" />
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=211A24" alt="Python">
+  <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=211A24" alt="Java">
+  <img src="https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white&labelColor=211A24" alt="C">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=211A24" alt="TypeScript">
+  <img src="https://img.shields.io/badge/SQL_%26_SQLite_WAL-003B57?style=for-the-badge&logo=sqlite&logoColor=white&labelColor=211A24" alt="SQL SQLite">
+  <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white&labelColor=211A24" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white&labelColor=211A24" alt="FastAPI">
+  <img src="https://img.shields.io/badge/React.js-20232A?style=for-the-badge&logo=react&logoColor=61DAFB&labelColor=211A24" alt="React">
 </p>
 
 <p align="center">
+  <img src="https://github-stats-extended.vercel.app/api?username=Sadique721&show_icons=true&theme=tokyonight&hide_border=true&bg_color=1A131D&title_color=FF702E&icon_color=FFC845&text_color=FFF7EC" height="175" alt="Sadique721 GitHub Stats" />
+  <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Sadique721&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&bg_color=1A131D&title_color=FF702E&text_color=FFF7EC" height="175" alt="Sadique721 Top Languages (Python, Java, C, TypeScript)" />
+</p>
+
+<p align="center">
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=Sadique721&theme=tokyonight&hide_border=true&background=1A131D&stroke=FF702E&ring=FF496C&fire=FFC845&currStreakLabel=FF702E" alt="Sadique721 Contribution Streak" />
+</p>
+
+<p align="center">
+  <a href="https://leetcode.com/Sadique721/"><img src="https://img.shields.io/badge/LeetCode-Sadique721-FFA116?style=for-the-badge&logo=leetcode&logoColor=white&labelColor=211A24" alt="LeetCode"></a>
+  <a href="https://www.hackerrank.com/mdsadiqueamin71"><img src="https://img.shields.io/badge/HackerRank-mdsadiqueamin71-2EC866?style=for-the-badge&logo=hackerrank&logoColor=white&labelColor=211A24" alt="HackerRank"></a>
+  <a href="https://www.codechef.com/users/sadique721"><img src="https://img.shields.io/badge/CodeChef-sadique721-5B4638?style=for-the-badge&logo=codechef&logoColor=white&labelColor=211A24" alt="CodeChef"></a>
+  <a href="https://codeforces.com/profile/Sadique721"><img src="https://img.shields.io/badge/Codeforces-Sadique721-1F8ACB?style=for-the-badge&logo=codeforces&logoColor=white&labelColor=211A24" alt="Codeforces"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sadique721/msa-agent-reliability-lab"><img src="https://img.shields.io/badge/Sadique721-MSA_Agent_Reliability_Lab-FF702E?style=for-the-badge&logo=openai&logoColor=white&labelColor=211A24" alt="MSA Agent Reliability Lab"></a>
   <a href="https://github.com/Sadique721/MSA-Router"><img src="https://img.shields.io/badge/Sadique721-MSA--Router-00B89C?style=for-the-badge&logo=github&logoColor=white&labelColor=211A24" alt="MSA-Router"></a>
   <a href="https://github.com/Sadique721/antigravity-omniroute-engine"><img src="https://img.shields.io/badge/Sadique721-antigravity--omniroute--engine-FF496C?style=for-the-badge&logo=github&logoColor=white&labelColor=211A24" alt="antigravity-omniroute-engine"></a>
   <a href="https://github.com/Sadique721/spec-kit"><img src="https://img.shields.io/badge/Sadique721-spec--kit-FFC845?style=for-the-badge&logo=github&logoColor=211A24&labelColor=211A24" alt="spec-kit"></a>
@@ -893,9 +917,9 @@ Engineered with **Spec-Driven Development (`github/spec-kit`)** principles by **
 </p>
 
 <p align="center">
-  <em>"Code. Create. Measure. Never trust unverified AI promises."</em>
+  <strong>MSA Agent Reliability Lab</strong> — <em>"Code. Create. Measure. Never trust unverified AI promises."</em>
 </p>
 
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:211A24,50:FF496C,100:FF702E&height=130&section=footer&width=100%" alt="MSA Agent Reliability Lab Footer Wave" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:211A24,50:FF496C,100:FF702E&height=140&section=footer&text=MSA%20Agent%20Reliability%20Lab&fontSize=28&fontColor=FFF7EC&fontAlignY=72&width=100%" alt="MSA Agent Reliability Lab Footer Wave" />
 </p>
