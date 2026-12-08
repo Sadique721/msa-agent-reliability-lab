@@ -1,0 +1,41 @@
+name: Scheduled Reliability Regression Check
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Weekly Monday 03:00 UTC using deterministic safe fixtures
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression-eval:
+    name: Deterministic 12-Category Regression Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run evaluation engine regression tests
+        run: python -m pytest backend/tests/test_evaluation_engine.py -v
+
+      - name: Execute reproducible baseline run
+        run: python scripts/run_baseline.py
+
+      - name: Upload weekly evaluation artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-reliability-regression-report
+          path: |
+            evaluations/baselines/deterministic_baseline_v0.1.json
+            evaluations/reports/latest_deterministic_report.md

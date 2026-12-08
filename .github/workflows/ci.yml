@@ -1,0 +1,90 @@
+name: CI — Tests, Build & Security Checks
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-ci:
+    name: Backend Tests, Baseline & Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" bandit ruff
+
+      - name: Check Python syntax compilation
+        run: python -m compileall backend/app
+
+      - name: Run Ruff lint check
+        run: ruff check backend/app backend/tests scripts
+
+      - name: Run Bandit SAST security scan
+        run: bandit -r backend/app -ll
+
+      - name: Run Pytest suite with coverage
+        run: python -m pytest backend/tests -v --cov=backend/app --cov-report=term-missing
+
+      - name: Generate reproducible deterministic baseline
+        run: python scripts/run_baseline.py
+
+      - name: Upload evaluation baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deterministic-baseline-report
+          path: |
+            evaluations/baselines/deterministic_baseline_v0.1.json
+            evaluations/reports/latest_deterministic_report.md
+
+  frontend-ci:
+    name: Frontend TypeCheck, Build & Vitest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install
+
+      - name: TypeScript check & Vite build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run Vitest unit tests
+        working-directory: frontend
+        run: npm run test:run
+
+  secret-hygiene-check:
+    name: Secret & Env Hygiene Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify no committed .env secrets
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "ERROR: Real .env file tracked in git!"
+            exit 1
+          fi
