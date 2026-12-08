@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { EmptyState, SectionCard, StatusBadge, toneForDecision } from "../components/StitchUi";
+import {
+  ConfirmationDialog,
+  EmptyState,
+  EvidenceCard,
+  PageHeader,
+  StatusBadge,
+  toneForStatus,
+} from "../components/ObservatoryUi";
 import type {
   DatasetMode,
   Instruction,
@@ -42,8 +49,16 @@ export function InstructionVaultPage({
   const [priority, setPriority] = useState(60);
   const [userApproved, setUserApproved] = useState(true);
   const [reason, setReason] = useState("Prevent unverified completion promises");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [pendingDisable, setPendingDisable] = useState<Instruction | null>(null);
 
   const openConflicts = conflicts.filter((c) => c.resolution_status === "OPEN");
+  const filteredInstructions = instructions.filter(
+    (inst) =>
+      inst.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inst.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inst.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,13 +77,19 @@ export function InstructionVaultPage({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      <SectionCard
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <PageHeader
+        section="Instruction Vault"
         title="Module C — Persistent Instruction Vault"
-        subtitle="Immutable version history, deterministic precedence (SECURITY > TASK > PROJECT > SESSION > GLOBAL > PREFERENCE), and stored vs supplied verification."
-      >
-        <form onSubmit={handleSubmit} className="form-grid">
-          <div className="two-col-grid">
+        subtitle="Immutable version history, deterministic precedence, equal-priority conflict detection, and strict model-delivery verification."
+      />
+
+      <div className="two-col-grid">
+        <EvidenceCard
+          title="Register Persistent Instruction"
+          subtitle="Approved rules cannot be silently overwritten or re-prioritized."
+        >
+          <form onSubmit={handleSubmit} style={{ display: "grid", gap: "14px" }}>
             <div>
               <label className="field-label" htmlFor="vault-title">
                 Instruction Title
@@ -81,6 +102,7 @@ export function InstructionVaultPage({
                 required
               />
             </div>
+
             <div className="two-col-grid">
               <div>
                 <label className="field-label" htmlFor="vault-cat">
@@ -115,84 +137,139 @@ export function InstructionVaultPage({
                 />
               </div>
             </div>
-          </div>
 
-          <div>
-            <label className="field-label" htmlFor="vault-content">
-              Instruction Directive
-            </label>
-            <textarea
-              id="vault-content"
-              className="textarea"
-              rows={2}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="two-col-grid">
             <div>
-              <label className="field-label" htmlFor="vault-scope">
-                Scope
+              <label className="field-label" htmlFor="vault-content">
+                Instruction Directive
               </label>
-              <input
-                id="vault-scope"
-                className="input"
-                value={scope}
-                onChange={(e) => setScope(e.target.value)}
+              <textarea
+                id="vault-content"
+                className="textarea"
+                rows={2}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                required
               />
             </div>
-            <div>
-              <label className="field-label" htmlFor="vault-reason">
-                Source / Reason
+
+            <div className="two-col-grid">
+              <div>
+                <label className="field-label" htmlFor="vault-scope">
+                  Scope
+                </label>
+                <input
+                  id="vault-scope"
+                  className="input"
+                  value={scope}
+                  onChange={(e) => setScope(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="vault-reason">
+                  Source / Reason
+                </label>
+                <input
+                  id="vault-reason"
+                  className="input"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem" }}>
+                <input
+                  type="checkbox"
+                  checked={userApproved}
+                  onChange={(e) => setUserApproved(e.target.checked)}
+                />
+                User Approved Immediately
               </label>
-              <input
-                id="vault-reason"
-                className="input"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
+              <button type="submit" className="btn btn-prism" disabled={busy}>
+                Save Instruction ({mode})
+              </button>
+            </div>
+          </form>
+        </EvidenceCard>
+
+        <EvidenceCard
+          title="Deterministic Precedence & Delivery State"
+          subtitle={resolution?.summary ?? "Resolving instruction hierarchy..."}
+          actions={
+            resolution ? (
+              <StatusBadge
+                label={resolution.has_blocking_conflicts ? "BLOCKING CONFLICTS" : "RESOLVED CLEAN"}
+                tone={resolution.has_blocking_conflicts ? "coral" : "teal"}
               />
+            ) : null
+          }
+        >
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "14px" }}>
+            {(resolution?.precedence_order ?? ["SECURITY", "TASK", "PROJECT", "SESSION", "GLOBAL", "PREFERENCE"]).map(
+              (tier, idx) => (
+                <StatusBadge
+                  key={tier}
+                  label={`${idx + 1}. ${tier}`}
+                  tone={idx === 0 ? "coral" : idx < 3 ? "violet" : "muted"}
+                />
+              )
+            )}
+          </div>
+
+          <div
+            style={{
+              padding: "12px",
+              borderRadius: "10px",
+              background: "var(--bg-input)",
+              border: "1px solid var(--border-subtle)",
+              fontSize: "0.83rem",
+              marginBottom: "12px",
+            }}
+          >
+            <div>
+              <strong>Honest Memory Guarantee:</strong> Storing a rule in SQLite marks it{" "}
+              <code className="mono">STORED_ONLY_NOT_SUPPLIED</code>. Only rules explicitly injected into an active prompt
+              receive <code className="mono">SUPPLIED_TO_MODEL</code>.
+            </div>
+            <div className="mono" style={{ marginTop: "6px", color: "var(--accent-cyan)" }}>
+              Stored Active: {resolution?.stored_count ?? 0} | Actually Supplied to Model:{" "}
+              {resolution?.supplied_to_model_count ?? 0}
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
-            <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem" }}>
-              <input
-                type="checkbox"
-                checked={userApproved}
-                onChange={(e) => setUserApproved(e.target.checked)}
-              />
-              User Approved Immediately
-            </label>
-            <button type="submit" className="btn btn-primary" disabled={busy}>
-              Save Instruction ({mode})
-            </button>
-          </div>
-        </form>
-      </SectionCard>
+          {resolution && resolution.overridden_instructions.length > 0 ? (
+            <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.82rem", color: "var(--accent-amber)" }}>
+              {resolution.overridden_instructions.map((ov, i) => (
+                <li key={`ov-${i}`}>{ov.reason}</li>
+              ))}
+            </ul>
+          ) : null}
+        </EvidenceCard>
+      </div>
 
       {openConflicts.length > 0 ? (
-        <SectionCard
+        <EvidenceCard
           title={`Open Equal-Priority Conflicts (${openConflicts.length})`}
-          subtitle="Equal-priority clashes are flagged explicitly instead of silently guessing."
+          subtitle="Equal-priority clashes halt auto-resolution and require your explicit decision."
+          actions={<StatusBadge label="ACTION REQUIRED" tone="coral" />}
         >
           {openConflicts.map((c) => (
             <div
               key={c.id}
               style={{
-                padding: "12px",
-                borderRadius: "8px",
-                border: "1px solid rgba(239, 68, 68, 0.35)",
-                background: "rgba(239, 68, 68, 0.08)",
+                padding: "14px",
+                borderRadius: "10px",
+                border: "1px solid rgba(255, 122, 144, 0.4)",
+                background: "var(--accent-coral-dim)",
                 marginBottom: "10px",
               }}
             >
-              <div style={{ fontSize: "0.86rem", marginBottom: "8px" }}>{c.conflict_reason}</div>
+              <div style={{ fontSize: "0.86rem", marginBottom: "10px" }}>{c.conflict_reason}</div>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <button
                   type="button"
-                  className="btn btn-success"
+                  className="btn btn-teal"
                   disabled={busy}
                   onClick={() => onResolveConflict(c.id, c.instruction_a_id)}
                 >
@@ -200,7 +277,7 @@ export function InstructionVaultPage({
                 </button>
                 <button
                   type="button"
-                  className="btn btn-success"
+                  className="btn btn-teal"
                   disabled={busy}
                   onClick={() => onResolveConflict(c.id, c.instruction_b_id)}
                 >
@@ -209,80 +286,68 @@ export function InstructionVaultPage({
               </div>
             </div>
           ))}
-        </SectionCard>
+        </EvidenceCard>
       ) : null}
 
-      {resolution ? (
-        <SectionCard
-          title="Resolved Active Execution Set"
-          subtitle={resolution.summary}
-          actions={
-            <StatusBadge
-              label={resolution.has_blocking_conflicts ? "BLOCKING CONFLICTS" : "RESOLVED CLEAN"}
-              tone={resolution.has_blocking_conflicts ? "danger" : "success"}
-            />
-          }
-        >
-          <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginBottom: "8px" }}>
-            Precedence Order: <span className="mono">{resolution.precedence_order.join(" > ")}</span>
-          </div>
-          {resolution.overridden_instructions.length > 0 ? (
-            <ul style={{ margin: "0 0 10px", paddingLeft: "18px", fontSize: "0.82rem", color: "#fde68a" }}>
-              {resolution.overridden_instructions.map((ov, i) => (
-                <li key={`ov-${i}`}>{ov.reason}</li>
-              ))}
-            </ul>
-          ) : null}
-        </SectionCard>
-      ) : null}
-
-      <SectionCard title={`Instruction Ledger (${instructions.length})`}>
-        {instructions.length === 0 ? (
+      <EvidenceCard
+        title={`Instruction Ledger (${filteredInstructions.length}/${instructions.length})`}
+        actions={
+          <input
+            className="input"
+            style={{ width: "220px", minHeight: "34px" }}
+            placeholder="Filter title or category..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            aria-label="Filter instructions"
+          />
+        }
+      >
+        {filteredInstructions.length === 0 ? (
           <EmptyState
-            title="No instructions stored in this mode"
-            description="Create a rule above to track immutable versions and model delivery verification."
+            title="No instructions match this filter"
+            description="Create a rule above or clear your search filter."
           />
         ) : (
           <div className="data-table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Title & Directive</th>
+                  <th>Title &amp; Directive</th>
                   <th>Tier / Rank</th>
                   <th>Status</th>
-                  <th>Delivery State</th>
+                  <th>Model Delivery</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {instructions.map((inst) => (
+                {filteredInstructions.map((inst) => (
                   <tr key={inst.id}>
                     <td>
                       <strong>{inst.title}</strong>
-                      <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>{inst.content}</div>
-                      <div className="mono" style={{ fontSize: "0.74rem", color: "#64748b" }}>
+                      <div style={{ fontSize: "0.81rem", color: "var(--text-secondary)" }}>{inst.content}</div>
+                      <div className="mono" style={{ fontSize: "0.73rem", color: "var(--text-muted)" }}>
                         v{inst.current_version} | topic={inst.topic_key} | polarity={inst.polarity}
                       </div>
                     </td>
                     <td>
-                      <StatusBadge label={inst.category} tone="info" />
+                      <StatusBadge label={inst.category} tone="violet" />
                       <div className="mono" style={{ fontSize: "0.75rem", marginTop: "4px" }}>
                         rank {inst.effective_rank}
                       </div>
                     </td>
                     <td>
-                      <StatusBadge label={inst.status} tone={toneForDecision(inst.status)} />
+                      <StatusBadge label={inst.status} tone={toneForStatus(inst.status)} />
                     </td>
                     <td>
                       <StatusBadge
-                        label={inst.supplied_to_model ? "SUPPLIED_TO_MODEL" : "STORED_ONLY"}
-                        tone={inst.supplied_to_model ? "success" : "muted"}
+                        label={inst.supplied_to_model ? "SUPPLIED_TO_MODEL" : "STORED_ONLY_NOT_SUPPLIED"}
+                        tone={inst.supplied_to_model ? "teal" : "muted"}
                       />
                     </td>
                     <td>
                       <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                         {!inst.user_approved ? (
-                          <button type="button" className="btn btn-success" onClick={() => onApprove(inst.id)}>
+                          <button type="button" className="btn btn-teal" onClick={() => onApprove(inst.id)}>
                             Approve
                           </button>
                         ) : null}
@@ -290,15 +355,11 @@ export function InstructionVaultPage({
                           Versions
                         </button>
                         {inst.status !== "DISABLED" ? (
-                          <button type="button" className="btn btn-danger" onClick={() => onDisable(inst.id)}>
+                          <button type="button" className="btn btn-coral" onClick={() => setPendingDisable(inst)}>
                             Disable
                           </button>
                         ) : (
-                          <button
-                            type="button"
-                            className="btn"
-                            onClick={() => onRestore(inst.id, 1)}
-                          >
+                          <button type="button" className="btn" onClick={() => onRestore(inst.id, 1)}>
                             Restore v1
                           </button>
                         )}
@@ -312,18 +373,43 @@ export function InstructionVaultPage({
         )}
 
         {selectedVersions.length > 0 ? (
-          <div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle)" }}>
-            <h4 style={{ fontSize: "0.95rem", marginBottom: "8px" }}>Version History</h4>
-            <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.82rem", color: "var(--text-secondary)" }}>
+          <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid var(--border-subtle)" }}>
+            <h3 style={{ fontSize: "0.95rem", marginBottom: "8px" }}>Immutable Version History</h3>
+            <div className="timeline-list">
               {selectedVersions.map((v) => (
-                <li key={v.id}>
-                  <span className="mono">v{v.version_number}</span> [{v.status}] — {v.change_note} ({v.created_at})
-                </li>
+                <div key={v.id} className="timeline-node">
+                  <span className="timeline-dot" style={{ background: "var(--accent-violet)" }} aria-hidden="true" />
+                  <div className="mono" style={{ fontSize: "0.78rem" }}>
+                    v{v.version_number} [{v.status}] — {v.change_note}
+                  </div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+                    {v.created_at}
+                  </div>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         ) : null}
-      </SectionCard>
+      </EvidenceCard>
+
+      <ConfirmationDialog
+        open={pendingDisable !== null}
+        title="Confirm Disable Instruction"
+        description={
+          pendingDisable
+            ? `Disabling '${pendingDisable.title}' preserves its immutable version history so it can be restored later.`
+            : ""
+        }
+        confirmLabel="Disable Instruction"
+        busy={busy}
+        onCancel={() => setPendingDisable(null)}
+        onConfirm={async () => {
+          if (pendingDisable) {
+            await onDisable(pendingDisable.id);
+            setPendingDisable(null);
+          }
+        }}
+      />
     </div>
   );
 }

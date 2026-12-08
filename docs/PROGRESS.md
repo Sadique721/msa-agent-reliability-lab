@@ -18,3 +18,9 @@
 - Attempted `codex review` (`codex-cli 0.141.0`) — recorded exact `401 invalid_refresh_token` and `omniroute` config blockers transparently in `evidence/codex/05-review-evidence.md`.
 - Completed GitHub Actions CI + scheduled regression workflows, full `docs/` and `evidence/codex/` packs, and local Git history (`main`).
 - Awaiting explicit user approval before pushing to `https://github.com/Sadique721/msa-agent-reliability-lab`.
+
+## Milestone 5 — Permanent UI/UX Governance & Prism Observatory Redesign (`VERIFIED` locally; Push `NEEDS_HUMAN_APPROVAL`)
+- Persisted permanent UI/UX policy (`Rule 3`, sections `A–G`) in Antigravity global config (`C:\Users\MD SADIQUE AMIN\.gemini\config\GEMINI.md`), synchronized `google_stitch_uiux_mandate.md`, and verified live injection in an isolated subagent session (`<RULE[user_global]>`).
+- Audited 9 open-source UI/animation/3D GitHub repositories cleanly (`UI_UX_RESEARCH_AND_DECISIONS.md`), selecting `motion@15.0.1` (MIT) and `three@0.187.0` (MIT) and avoiding React 19/license mismatches (`react-three-fiber`, `react-bits`, `GSAP`).
+- Redesigned all 8 frontend pages into **Prism Observatory** (`#0B0D17` Dark Obsidian + `#F6F5FB` Light Prism, lazy WebGL Three.js prism + CSS 3D fallback, `Ctrl+K` Command Palette, grouped collapsible sidebar, visual Loop timelines, `MotionConfig reducedMotion="user"`).
+- Executed `22/22` Pytest tests, `4/4` Vitest tests, `12/12` baseline suite, `8/8` Playwright E2E flows, and `17` Playwright UI/UX visual captures across `1920x1080 -> 360x780` with `0` horizontal overflow (`UI_UX_VERIFICATION_REPORT.md`, `UI_UX_SCORECARD.md`: `88.8/100`).

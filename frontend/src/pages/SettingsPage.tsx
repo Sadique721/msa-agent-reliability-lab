@@ -1,9 +1,11 @@
-import { SectionCard, StatusBadge } from "../components/StitchUi";
+import { EvidenceCard, PageHeader, StatusBadge } from "../components/ObservatoryUi";
 import type { DatasetMode, HealthStatus, ProviderStatusResponse } from "../types/api";
 
 export function SettingsPage({
   mode,
   onChangeMode,
+  theme,
+  onToggleTheme,
   health,
   providerStatus,
   onProbeOllama,
@@ -13,6 +15,8 @@ export function SettingsPage({
 }: {
   mode: DatasetMode;
   onChangeMode: (mode: DatasetMode) => void;
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
   health: HealthStatus | null;
   providerStatus: ProviderStatusResponse | null;
   onProbeOllama: () => Promise<void>;
@@ -21,40 +25,60 @@ export function SettingsPage({
   busy: boolean;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      <SectionCard
-        title="Workspace Mode & Dataset Isolation"
-        subtitle="Demo fixtures and real evaluation results are stored separately and never mixed in dashboard aggregations."
-      >
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
-          <button
-            type="button"
-            className={`btn ${mode === "REAL" ? "btn-primary" : ""}`}
-            onClick={() => onChangeMode("REAL")}
-          >
-            Active Mode: REAL
-          </button>
-          <button
-            type="button"
-            className={`btn ${mode === "DEMO" ? "btn-primary" : ""}`}
-            onClick={() => onChangeMode("DEMO")}
-          >
-            Active Mode: DEMO
-          </button>
-          <button type="button" className="btn" disabled={busy} onClick={onSeedDemo}>
-            Seed Demo Dataset
-          </button>
-          <button type="button" className="btn btn-danger" disabled={busy} onClick={onResetDemo}>
-            Reset Demo Dataset
-          </button>
-        </div>
-      </SectionCard>
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <PageHeader
+        section="Settings"
+        title="System Configuration & Adapter Controls"
+        subtitle="Manage theme contrast, isolated Demo fixtures, and optional local/routed Ollama HTTP endpoint probes."
+      />
 
-      <SectionCard
+      <div className="two-col-grid">
+        <EvidenceCard
+          title="Appearance & Observatory Theme"
+          subtitle="High-contrast dark obsidian and light prism surfaces."
+        >
+          <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+            <button type="button" className="btn btn-prism" onClick={onToggleTheme}>
+              Active Theme: {theme.toUpperCase()} (Toggle)
+            </button>
+            <StatusBadge label="WCAG 2.2 AA CONTRAST" tone="teal" />
+          </div>
+        </EvidenceCard>
+
+        <EvidenceCard
+          title="Workspace Mode & Dataset Isolation"
+          subtitle="Demo fixtures and real evaluation results are stored separately and never mixed in dashboard aggregations."
+        >
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              type="button"
+              className={`btn ${mode === "REAL" ? "btn-prism" : ""}`}
+              onClick={() => onChangeMode("REAL")}
+            >
+              Active Mode: REAL
+            </button>
+            <button
+              type="button"
+              className={`btn ${mode === "DEMO" ? "btn-prism" : ""}`}
+              onClick={() => onChangeMode("DEMO")}
+            >
+              Active Mode: DEMO
+            </button>
+            <button type="button" className="btn" disabled={busy} onClick={onSeedDemo}>
+              Seed Demo Dataset
+            </button>
+            <button type="button" className="btn btn-coral" disabled={busy} onClick={onResetDemo}>
+              Reset Demo Dataset
+            </button>
+          </div>
+        </EvidenceCard>
+      </div>
+
+      <EvidenceCard
         title="Model Adapter & Local Environment"
         subtitle="Core reliability checks execute offline deterministically; Ollama HTTP probing is strictly opt-in."
         actions={
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={onProbeOllama}>
+          <button type="button" className="btn btn-prism" disabled={busy} onClick={onProbeOllama}>
             Probe Configured Ollama Endpoint
           </button>
         }
@@ -70,15 +94,15 @@ export function SettingsPage({
             style={{
               marginTop: "14px",
               padding: "12px",
-              borderRadius: "8px",
-              background: "rgba(11, 15, 25, 0.55)",
+              borderRadius: "10px",
+              background: "var(--bg-input)",
               border: "1px solid var(--border-subtle)",
             }}
           >
-            <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "8px" }}>
+            <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "8px", flexWrap: "wrap" }}>
               <StatusBadge
                 label={providerStatus.ollama_provider.reachable ? "REACHABLE" : "UNREACHABLE"}
-                tone={providerStatus.ollama_provider.reachable ? "success" : "danger"}
+                tone={providerStatus.ollama_provider.reachable ? "teal" : "coral"}
               />
               <span style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
                 {providerStatus.ollama_provider.note ?? providerStatus.ollama_provider.error}
@@ -95,18 +119,15 @@ export function SettingsPage({
             ) : null}
           </div>
         ) : null}
-      </SectionCard>
+      </EvidenceCard>
 
-      <SectionCard
-        title="Product Scope & Limitations"
-        subtitle="Explicit engineering honesty boundary"
-      >
+      <EvidenceCard title="Product Scope & Limitations" subtitle="Explicit engineering honesty boundary">
         <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.86rem", color: "var(--text-secondary)" }}>
           <li>This application cannot modify proprietary OpenAI ChatGPT internal memory, hidden prompts, or weights.</li>
           <li>Deterministic metrics are strictly separated from optional LLM-judged scores; unexecuted LLM scores remain null.</li>
           <li>Untrusted LLM outputs are never passed to shell execution or unrestricted filesystem paths.</li>
         </ul>
-      </SectionCard>
+      </EvidenceCard>
     </div>
   );
 }

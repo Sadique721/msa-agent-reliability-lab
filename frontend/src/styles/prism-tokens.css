@@ -1,0 +1,741 @@
+/* ==========================================================================
+   PRISM OBSERVATORY — Central Design System Tokens & Layout Architecture
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #0b0d17;
+  --bg-surface: #14182b;
+  --bg-elevated: #1d2340;
+  --bg-glass: rgba(20, 24, 43, 0.78);
+  --bg-glass-strong: rgba(20, 24, 43, 0.92);
+  --bg-input: rgba(11, 13, 23, 0.85);
+  --btn-prism-text: #0b0d17;
+
+  --text-primary: #f5f3ff;
+  --text-secondary: #a9b0c7;
+  --text-muted: #767f9d;
+
+  /* Semantic Multi-Spectrum Accents (Violet-Anchored, Non-Blue-Dominant) */
+  --accent-violet: #a78bfa;
+  --accent-violet-dim: rgba(167, 139, 250, 0.14);
+  --accent-cyan: #37d9eb;
+  --accent-cyan-dim: rgba(55, 217, 235, 0.14);
+  --accent-teal: #35d6b4;
+  --accent-teal-dim: rgba(53, 214, 180, 0.14);
+  --accent-amber: #ffc66d;
+  --accent-amber-dim: rgba(255, 198, 109, 0.14);
+  --accent-coral: #ff7a90;
+  --accent-coral-dim: rgba(255, 122, 144, 0.15);
+  --accent-indigo: #668cff;
+
+  --border-subtle: rgba(245, 243, 255, 0.09);
+  --border-strong: rgba(167, 139, 250, 0.34);
+  --shadow-card: 0 18px 42px rgba(4, 6, 16, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-glow-violet: 0 0 28px rgba(167, 139, 250, 0.2);
+
+  --prism-gradient: linear-gradient(135deg, #a78bfa 0%, #37d9eb 52%, #35d6b4 100%);
+  --prism-surface-grad: linear-gradient(160deg, rgba(167, 139, 250, 0.08), rgba(53, 214, 180, 0.03) 55%, rgba(20, 24, 43, 0.88));
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f6f5fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ece9f8;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-glass-strong: rgba(255, 255, 255, 0.96);
+  --bg-input: #f9f8fd;
+  --btn-prism-text: #ffffff;
+
+  --text-primary: #14182b;
+  --text-secondary: #4a516b;
+  --text-muted: #6c7391;
+
+  --accent-violet: #6d4aff;
+  --accent-violet-dim: rgba(109, 74, 255, 0.11);
+  --accent-cyan: #0891b2;
+  --accent-cyan-dim: rgba(8, 145, 178, 0.11);
+  --accent-teal: #059669;
+  --accent-teal-dim: rgba(5, 150, 105, 0.11);
+  --accent-amber: #b45309;
+  --accent-amber-dim: rgba(180, 83, 9, 0.11);
+  --accent-coral: #dc2626;
+  --accent-coral-dim: rgba(220, 38, 38, 0.11);
+  --accent-indigo: #4f46e5;
+
+  --border-subtle: rgba(20, 24, 43, 0.1);
+  --border-strong: rgba(109, 74, 255, 0.35);
+  --shadow-card: 0 14px 30px rgba(20, 24, 43, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-glow-violet: 0 8px 24px rgba(109, 74, 255, 0.16);
+
+  --prism-gradient: linear-gradient(135deg, #6d4aff 0%, #0891b2 55%, #059669 100%);
+  --prism-surface-grad: linear-gradient(160deg, rgba(109, 74, 255, 0.07), rgba(5, 150, 105, 0.04) 55%, rgba(255, 255, 255, 0.94));
+}
+
+:root {
+  --font-heading: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 12% 8%, rgba(167, 139, 250, 0.14), transparent 62%),
+    radial-gradient(ellipse 50% 42% at 88% 12%, rgba(53, 214, 180, 0.09), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 70% 92%, rgba(255, 122, 144, 0.07), transparent 65%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  margin: 0;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+code, pre, .mono {
+  font-family: var(--font-code);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   App Shell & Collapsible Grouped Sidebar
+   ========================================================================== */
+.obs-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  transition: grid-template-columns var(--dur-med) var(--ease-out);
+}
+
+.obs-shell.collapsed {
+  grid-template-columns: 82px minmax(0, 1fr);
+}
+
+.obs-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 40;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(16px);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.obs-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.obs-skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 120;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--accent-violet);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-120px);
+  transition: transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+
+.obs-skip-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.obs-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(6, 8, 16, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.obs-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--prism-gradient);
+  display: grid;
+  place-items: center;
+  color: var(--btn-prism-text);
+  font-weight: 800;
+  font-family: var(--font-heading);
+  flex-shrink: 0;
+  box-shadow: var(--shadow-glow-violet);
+}
+
+.obs-nav-group-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+  padding: 6px 10px 4px;
+}
+
+.obs-nav-btn {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.obs-nav-btn:hover {
+  color: var(--text-primary);
+  background: var(--accent-violet-dim);
+}
+
+.obs-nav-btn.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.obs-nav-active-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent-violet-dim), rgba(55, 217, 235, 0.1));
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-glow-violet);
+  z-index: 0;
+}
+
+.obs-nav-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.obs-workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.obs-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.obs-main {
+  padding: 24px;
+  max-width: 1420px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ==========================================================================
+   Surfaces, Cards & Depth
+   ========================================================================== */
+.prism-card {
+  position: relative;
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-med) ease, transform var(--dur-med) var(--ease-out);
+  min-width: 0;
+}
+
+.prism-card:hover {
+  border-color: var(--border-strong);
+}
+
+.prism-hero-card {
+  background: var(--prism-surface-grad);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card), var(--shadow-glow-violet);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.95fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.metric-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-med) var(--ease-out), border-color var(--dur-fast) ease;
+}
+
+.metric-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--prism-gradient));
+  opacity: 0.85;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.metric-value {
+  font-family: var(--font-heading);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Badges, Buttons, Forms & Tables
+   ========================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.badge-violet {
+  background: var(--accent-violet-dim);
+  color: var(--accent-violet);
+  border-color: rgba(167, 139, 250, 0.32);
+}
+
+.badge-teal {
+  background: var(--accent-teal-dim);
+  color: var(--accent-teal);
+  border-color: rgba(53, 214, 180, 0.32);
+}
+
+.badge-cyan {
+  background: var(--accent-cyan-dim);
+  color: var(--accent-cyan);
+  border-color: rgba(55, 217, 235, 0.32);
+}
+
+.badge-amber {
+  background: var(--accent-amber-dim);
+  color: var(--accent-amber);
+  border-color: rgba(255, 198, 109, 0.35);
+}
+
+.badge-coral {
+  background: var(--accent-coral-dim);
+  color: var(--accent-coral);
+  border-color: rgba(255, 122, 144, 0.35);
+}
+
+.badge-muted {
+  background: rgba(169, 176, 199, 0.12);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent-violet);
+  box-shadow: var(--shadow-glow-violet);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.btn-prism {
+  background: var(--prism-gradient);
+  color: var(--btn-prism-text);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.btn-selected {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--accent-teal);
+  box-shadow: 0 0 0 2px var(--accent-teal-dim);
+  color: var(--text-primary);
+}
+
+.btn-teal {
+  background: var(--accent-teal-dim);
+  color: var(--accent-teal);
+  border-color: rgba(53, 214, 180, 0.38);
+}
+
+.btn-coral {
+  background: var(--accent-coral-dim);
+  color: var(--accent-coral);
+  border-color: rgba(255, 122, 144, 0.38);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-subtle);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 38px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--accent-violet);
+  box-shadow: 0 0 0 3px var(--accent-violet-dim);
+  outline: none;
+}
+
+.data-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 11px 14px;
+  background: rgba(167, 139, 250, 0.06);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.data-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(167, 139, 250, 0.04);
+}
+
+/* ==========================================================================
+   CSS 3D Isometric Prism Fallback (Zero WebGL / Reduced Motion Safe)
+   ========================================================================== */
+.prism-3d-stage {
+  position: relative;
+  height: 250px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 45%, rgba(167, 139, 250, 0.2), rgba(55, 217, 235, 0.06) 50%, transparent 78%);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.prism-css-cube {
+  width: 96px;
+  height: 96px;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: prism-orbit 14s linear infinite;
+}
+
+.prism-css-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 1.5px solid rgba(167, 139, 250, 0.65);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.25), rgba(53, 214, 180, 0.16));
+  box-shadow: inset 0 0 22px rgba(55, 217, 235, 0.2);
+}
+
+.prism-css-face.f1 { transform: translateZ(48px); }
+.prism-css-face.f2 { transform: rotateY(90deg) translateZ(48px); }
+.prism-css-face.f3 { transform: rotateY(180deg) translateZ(48px); }
+.prism-css-face.f4 { transform: rotateY(-90deg) translateZ(48px); }
+.prism-css-face.f5 { transform: rotateX(90deg) translateZ(48px); }
+.prism-css-face.f6 { transform: rotateX(-90deg) translateZ(48px); }
+
+@keyframes prism-orbit {
+  0% { transform: rotateX(24deg) rotateY(0deg); }
+  100% { transform: rotateX(24deg) rotateY(360deg); }
+}
+
+/* ==========================================================================
+   Modal, Command Palette & Timeline
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 8, 16, 0.72);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  padding-left: 22px;
+}
+
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent-violet), var(--accent-teal), var(--accent-coral));
+  opacity: 0.45;
+}
+
+.timeline-node {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -20px;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-canvas);
+}
+
+.mobile-menu-btn {
+  display: none;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (1920 -> 1440 -> 1366 -> 1024 -> 768 -> 390 -> 360)
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .prism-hero-card {
+    grid-template-columns: 1fr;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .obs-shell,
+  .obs-shell.collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .obs-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 272px;
+    transform: translateX(-105%);
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+
+  .obs-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .two-col-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .obs-topbar,
+  .obs-main {
+    padding: 14px;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .badge {
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

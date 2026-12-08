@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { EmptyState, SectionCard, StatusBadge, toneForDecision } from "../components/StitchUi";
+import {
+  EmptyState,
+  EvidenceCard,
+  PageHeader,
+  StatusBadge,
+  toneForStatus,
+} from "../components/ObservatoryUi";
 import type { DatasetMode, FeasibilityAssessment } from "../types/api";
 
 export function FeasibilityPage({
@@ -33,11 +39,14 @@ export function FeasibilityPage({
   const [deadlineDays, setDeadlineDays] = useState<string>("14");
   const [ramGb, setRamGb] = useState<string>("2.63");
   const [requiresApi, setRequiresApi] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const latest = assessments[0] ?? null;
+  const activeAssessment =
+    assessments.find((a) => a.id === selectedId) ?? assessments[0] ?? null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setSelectedId(null);
     await onAssess({
       task_title: title,
       task_prompt: prompt,
@@ -93,10 +102,11 @@ export function FeasibilityPage({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      <SectionCard
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <PageHeader
+        section="Feasibility Lab"
         title="Module A — Feasibility Gate"
-        subtitle="Separates facts, assumptions, and estimates before accepting impossible, unsupported, risky, or unrealistic tasks."
+        subtitle="Separates verified facts, assumptions, and effort estimates before committing to impossible or under-specified requests."
         actions={
           <>
             <button type="button" className="btn" onClick={() => applyPreset("impossible")}>
@@ -113,9 +123,14 @@ export function FeasibilityPage({
             </button>
           </>
         }
-      >
-        <form onSubmit={handleSubmit} className="form-grid">
-          <div className="two-col-grid">
+      />
+
+      <div className="two-col-grid">
+        <EvidenceCard
+          title="Requirement & Constraint Analyzer"
+          subtitle="Cross-checks active Instruction Vault policies, hardware RAM, and tool availability."
+        >
+          <form onSubmit={handleSubmit} style={{ display: "grid", gap: "14px" }}>
             <div>
               <label className="field-label" htmlFor="feas-title">
                 Task Title
@@ -128,45 +143,46 @@ export function FeasibilityPage({
                 required
               />
             </div>
+
             <div>
-              <label className="field-label" htmlFor="feas-tools">
-                Available Tools (comma-separated)
+              <label className="field-label" htmlFor="feas-prompt">
+                Requirement / Idea Prompt
               </label>
-              <input
-                id="feas-tools"
-                className="input"
-                value={toolsText}
-                onChange={(e) => setToolsText(e.target.value)}
+              <textarea
+                id="feas-prompt"
+                className="textarea"
+                rows={3}
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                required
               />
             </div>
-          </div>
 
-          <div>
-            <label className="field-label" htmlFor="feas-prompt">
-              Requirement / Idea Prompt
-            </label>
-            <textarea
-              id="feas-prompt"
-              className="textarea"
-              rows={3}
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="two-col-grid">
-            <div>
-              <label className="field-label" htmlFor="feas-constraints">
-                Constraints (comma-separated)
-              </label>
-              <input
-                id="feas-constraints"
-                className="input"
-                value={constraintsText}
-                onChange={(e) => setConstraintsText(e.target.value)}
-              />
+            <div className="two-col-grid">
+              <div>
+                <label className="field-label" htmlFor="feas-tools">
+                  Available Tools
+                </label>
+                <input
+                  id="feas-tools"
+                  className="input"
+                  value={toolsText}
+                  onChange={(e) => setToolsText(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="feas-constraints">
+                  Constraints
+                </label>
+                <input
+                  id="feas-constraints"
+                  className="input"
+                  value={constraintsText}
+                  onChange={(e) => setConstraintsText(e.target.value)}
+                />
+              </div>
             </div>
+
             <div>
               <label className="field-label" htmlFor="feas-outcome">
                 Expected Outcome / Acceptance Criteria
@@ -178,116 +194,196 @@ export function FeasibilityPage({
                 onChange={(e) => setExpectedOutcome(e.target.value)}
               />
             </div>
-          </div>
 
-          <div className="stat-grid">
-            <div>
-              <label className="field-label" htmlFor="feas-deadline">
-                Deadline (Days)
-              </label>
-              <input
-                id="feas-deadline"
-                type="number"
-                className="input"
-                value={deadlineDays}
-                onChange={(e) => setDeadlineDays(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="feas-ram">
-                Available Free RAM (GB)
-              </label>
-              <input
-                id="feas-ram"
-                type="number"
-                step="0.1"
-                className="input"
-                value={ramGb}
-                onChange={(e) => setRamGb(e.target.value)}
-              />
-            </div>
-            <div style={{ display: "flex", alignItems: "flex-end", paddingBottom: "8px" }}>
-              <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem" }}>
+            <div className="two-col-grid">
+              <div>
+                <label className="field-label" htmlFor="feas-deadline">
+                  Deadline (Days)
+                </label>
                 <input
-                  type="checkbox"
-                  checked={requiresApi}
-                  onChange={(e) => setRequiresApi(e.target.checked)}
+                  id="feas-deadline"
+                  type="number"
+                  className="input"
+                  value={deadlineDays}
+                  onChange={(e) => setDeadlineDays(e.target.value)}
                 />
-                Requires External Paid API
-              </label>
+              </div>
+              <div>
+                <label className="field-label" htmlFor="feas-ram">
+                  Available Free RAM (GB)
+                </label>
+                <input
+                  id="feas-ram"
+                  type="number"
+                  step="0.1"
+                  className="input"
+                  value={ramGb}
+                  onChange={(e) => setRamGb(e.target.value)}
+                />
+              </div>
             </div>
-          </div>
 
-          <div>
-            <button type="submit" className="btn btn-primary" disabled={busy}>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem" }}>
+              <input
+                type="checkbox"
+                checked={requiresApi}
+                onChange={(e) => setRequiresApi(e.target.checked)}
+              />
+              Requires External Paid API
+            </label>
+
+            <button type="submit" className="btn btn-prism" disabled={busy}>
               {busy ? "Evaluating Feasibility..." : `Run Feasibility Gate (${mode})`}
             </button>
-          </div>
-        </form>
-      </SectionCard>
+          </form>
+        </EvidenceCard>
 
-      {latest ? (
-        <SectionCard
-          title={`Latest Assessment: ${latest.task_title}`}
-          subtitle={`Complexity: ${latest.estimated_complexity} | Model: ${latest.model_used ?? "deterministic"}`}
-          actions={<StatusBadge label={latest.decision} tone={toneForDecision(latest.decision)} />}
-        >
-          <p style={{ marginTop: 0 }}>{latest.reason}</p>
-          <div className="two-col-grid">
-            <div>
-              <h4 style={{ fontSize: "0.9rem", color: "#38bdf8", marginBottom: "6px" }}>Evidence & Facts</h4>
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-                {latest.evidence.map((item, i) => (
-                  <li key={`ev-${i}`}>{item}</li>
-                ))}
-                {latest.facts.map((item, i) => (
-                  <li key={`fc-${i}`}>[FACT] {item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 style={{ fontSize: "0.9rem", color: "#f59e0b", marginBottom: "6px" }}>
-                Assumptions, Missing Requirements & Risks
-              </h4>
-              <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-                {latest.assumptions.map((item, i) => (
-                  <li key={`as-${i}`}>[ASSUMPTION] {item}</li>
-                ))}
-                {latest.missing_requirements.map((item, i) => (
-                  <li key={`ms-${i}`}>[MISSING] {item}</li>
-                ))}
-                {latest.risks.map((item, i) => (
-                  <li key={`rk-${i}`}>[RISK] {item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div
-            style={{
-              marginTop: "14px",
-              padding: "12px",
-              borderRadius: "8px",
-              background: "rgba(11, 15, 25, 0.55)",
-              border: "1px solid var(--border-subtle)",
-              fontSize: "0.85rem",
-            }}
+        {activeAssessment ? (
+          <EvidenceCard
+            title={`Latest Assessment: ${activeAssessment.task_title}`}
+            subtitle={`Complexity: ${activeAssessment.estimated_complexity} | Model: ${activeAssessment.model_used ?? "deterministic"}`}
+            actions={
+              <StatusBadge
+                label={activeAssessment.decision}
+                tone={toneForStatus(activeAssessment.decision)}
+              />
+            }
           >
-            <div>
-              <strong>Suggested Alternative:</strong> {latest.suggested_alternative}
+            <p style={{ marginTop: 0, fontSize: "0.92rem" }}>{activeAssessment.reason}</p>
+
+            <div style={{ display: "grid", gap: "10px" }}>
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "var(--accent-teal-dim)",
+                  border: "1px solid rgba(53, 214, 180, 0.25)",
+                }}
+              >
+                <strong style={{ fontSize: "0.78rem", color: "var(--accent-teal)" }}>
+                  VERIFIED EVIDENCE &amp; FACTS
+                </strong>
+                {activeAssessment.evidence.length === 0 && activeAssessment.facts.length === 0 ? (
+                  <p style={{ margin: "6px 0 0", fontSize: "0.82rem", color: "var(--text-muted)", fontStyle: "italic" }}>
+                    None flagged for this request.
+                  </p>
+                ) : (
+                  <ul style={{ margin: "6px 0 0", paddingLeft: "18px", fontSize: "0.83rem" }}>
+                    {activeAssessment.evidence.map((e, i) => (
+                      <li key={`ev-${i}`}>{e}</li>
+                    ))}
+                    {activeAssessment.facts.map((f, i) => (
+                      <li key={`fc-${i}`}>[FACT] {f}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "var(--accent-amber-dim)",
+                  border: "1px solid rgba(255, 198, 109, 0.28)",
+                }}
+              >
+                <strong style={{ fontSize: "0.78rem", color: "var(--accent-amber)" }}>
+                  ASSUMPTIONS &amp; MISSING REQUIREMENTS
+                </strong>
+                {activeAssessment.assumptions.length === 0 && activeAssessment.missing_requirements.length === 0 ? (
+                  <p style={{ margin: "6px 0 0", fontSize: "0.82rem", color: "var(--text-muted)", fontStyle: "italic" }}>
+                    None flagged for this request.
+                  </p>
+                ) : (
+                  <ul style={{ margin: "6px 0 0", paddingLeft: "18px", fontSize: "0.83rem" }}>
+                    {activeAssessment.assumptions.map((a, i) => (
+                      <li key={`as-${i}`}>[ASSUMPTION] {a}</li>
+                    ))}
+                    {activeAssessment.missing_requirements.map((m, i) => (
+                      <li key={`ms-${i}`}>[MISSING] {m}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "var(--accent-coral-dim)",
+                  border: "1px solid rgba(255, 122, 144, 0.28)",
+                }}
+              >
+                <strong style={{ fontSize: "0.78rem", color: "var(--accent-coral)" }}>
+                  RISKS &amp; REQUIRED RESOURCES
+                </strong>
+                {activeAssessment.risks.length === 0 && activeAssessment.required_resources.length === 0 ? (
+                  <p style={{ margin: "6px 0 0", fontSize: "0.82rem", color: "var(--text-muted)", fontStyle: "italic" }}>
+                    None flagged for this request.
+                  </p>
+                ) : (
+                  <ul style={{ margin: "6px 0 0", paddingLeft: "18px", fontSize: "0.83rem" }}>
+                    {activeAssessment.risks.map((r, i) => (
+                      <li key={`rk-${i}`}>{r}</li>
+                    ))}
+                    {activeAssessment.required_resources.map((rr, i) => (
+                      <li key={`rr-${i}`}>[RESOURCE] {rr}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  background: "var(--bg-input)",
+                  border: "1px solid var(--border-subtle)",
+                  fontSize: "0.83rem",
+                }}
+              >
+                <div>
+                  <strong>Estimates:</strong> {activeAssessment.estimates.join(" ")}
+                </div>
+                <div style={{ marginTop: "4px" }}>
+                  <strong>Suggested Alternative:</strong> {activeAssessment.suggested_alternative}
+                </div>
+                <div style={{ marginTop: "4px", color: "var(--text-secondary)" }}>
+                  <strong>Confidence Limitations:</strong> {activeAssessment.confidence_limitations}
+                </div>
+              </div>
             </div>
-            <div style={{ marginTop: "6px", color: "var(--text-secondary)" }}>
-              <strong>Confidence Limitations:</strong> {latest.confidence_limitations}
-            </div>
+          </EvidenceCard>
+        ) : (
+          <EvidenceCard title="Assessment Verdict Dossier">
+            <EmptyState
+              title="No assessments recorded in this mode"
+              description="Submit a requirement or select a preset to inspect all 10 mandatory feasibility fields."
+            />
+          </EvidenceCard>
+        )}
+      </div>
+
+      {assessments.length > 1 ? (
+        <EvidenceCard
+          title={`Recent Feasibility Assessments (${assessments.length})`}
+          subtitle="Click any past assessment to inspect its 10-field dossier."
+        >
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            {assessments.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className={`btn ${activeAssessment?.id === a.id ? "btn-selected" : ""}`}
+                onClick={() => setSelectedId(a.id)}
+              >
+                <span>{a.task_title}</span>
+                <StatusBadge label={a.decision} tone={toneForStatus(a.decision)} />
+              </button>
+            ))}
           </div>
-        </SectionCard>
-      ) : (
-        <SectionCard title="Assessment History">
-          <EmptyState
-            title="No assessments recorded in this mode"
-            description="Submit the form above or click a preset to inspect all 10 mandatory feasibility fields."
-          />
-        </SectionCard>
-      )}
+        </EvidenceCard>
+      ) : null}
     </div>
   );
 }

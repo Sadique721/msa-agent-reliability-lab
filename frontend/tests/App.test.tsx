@@ -57,8 +57,9 @@ function mockApiResponse(url: string) {
   return [];
 }
 
-describe("MSA Agent Reliability Lab Dashboard", () => {
+describe("MSA Agent Reliability Lab — Prism Observatory UI", () => {
   beforeEach(() => {
+    window.localStorage.clear();
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -71,7 +72,7 @@ describe("MSA Agent Reliability Lab Dashboard", () => {
     );
   });
 
-  it("renders all 8 required navigation tabs and empty state without fake metrics", async () => {
+  it("renders grouped navigation across all 8 views and empty REAL state", async () => {
     render(<App />);
 
     const expectedTabs = [
@@ -94,27 +95,40 @@ describe("MSA Agent Reliability Lab Dashboard", () => {
     });
   });
 
-  it("toggles DEMO dataset cleanly and displays isolated DEMO banner", async () => {
+  it("toggles DEMO mode, Light/Dark theme, and Command Palette cleanly", async () => {
     render(<App />);
-    const demoButton = screen.getByRole("button", { name: "DEMO" });
-    fireEvent.click(demoButton);
 
+    fireEvent.click(screen.getByRole("button", { name: "DEMO" }));
     await waitFor(() => {
       expect(screen.getByText(/DEMO MODE ACTIVE:/i)).toBeInTheDocument();
       expect(screen.getByText("12")).toBeInTheDocument();
     });
+
+    const themeBtn = screen.getByRole("button", { name: /Switch to light theme/i });
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+
+    fireEvent.click(screen.getByRole("button", { name: /Open Quick Command Jump/i }));
+    expect(screen.getByRole("dialog", { name: /Quick Navigation Command Palette/i })).toBeInTheDocument();
   });
 
-  it("navigates across Feasibility Lab and Settings cleanly", async () => {
+  it("opens ConfirmationDialog inside Evidence Center before dataset purge", async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Feasibility Lab" }));
-    expect(screen.getByText("Module A — Feasibility Gate")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Evidence Center" }));
+    const purgeTrigger = await screen.findByRole("button", { name: /Purge REAL Records/i });
+    fireEvent.click(purgeTrigger);
 
-    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    expect(screen.getByText("Model Adapter & Local Environment")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const confirmBtn = screen.getByRole("button", { name: /Confirm Purge REAL/i });
+    expect(confirmBtn).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText(/Type CONFIRM_DELETE_DATASET/i), {
+      target: { value: "CONFIRM_DELETE_DATASET" },
+    });
+    expect(confirmBtn).toBeEnabled();
   });
 
-  it("shows clear error banner when API request fails", async () => {
+  it("displays clear ErrorState with Retry button when backend fails", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response(JSON.stringify({ detail: "Backend unavailable" }), { status: 503 }))
@@ -122,6 +136,7 @@ describe("MSA Agent Reliability Lab Dashboard", () => {
     render(<App />);
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent("Backend unavailable");
+      expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     });
   });
 });

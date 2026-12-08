@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { BarGauge, EmptyState, SectionCard, StatusBadge } from "../components/StitchUi";
+import {
+  EmptyState,
+  EvaluationRadialChart,
+  EvidenceCard,
+  PageHeader,
+  SpectrumBarGauge,
+  StatusBadge,
+  TrustTierBadge,
+} from "../components/ObservatoryUi";
 import type { DatasetMode, EvaluationRun, EvaluationScenario } from "../types/api";
 
 export function EvaluationStudioPage({
@@ -20,6 +28,7 @@ export function EvaluationStudioPage({
   const [baselineId, setBaselineId] = useState("");
   const [useLlmJudge, setUseLlmJudge] = useState(false);
   const [judgeModel, setJudgeModel] = useState("qwen2.5:7b-instruct");
+  const [filterOutcome, setFilterOutcome] = useState<"ALL" | "PASS" | "FAIL">("ALL");
 
   const latest = evalRuns[0] ?? null;
 
@@ -36,11 +45,22 @@ export function EvaluationStudioPage({
     });
   }
 
+  const visibleResults =
+    latest?.results.filter((r) =>
+      filterOutcome === "ALL" ? true : filterOutcome === "PASS" ? r.passed : !r.passed
+    ) ?? [];
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      <SectionCard
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <PageHeader
+        section="Evaluation Studio"
         title="Module D — Reliability Evaluation Studio"
-        subtitle="Runs 12 reproducible reliability categories and separates deterministic metrics strictly from optional LLM-judged scores."
+        subtitle="Executes 12 reproducible reliability categories while isolating deterministic verification from optional LLM-judged scoring."
+      />
+
+      <EvidenceCard
+        title="Benchmark Suite Configurator"
+        subtitle="Compare repeated runs against a saved baseline to surface regressions deterministically."
       >
         <div className="stat-grid" style={{ marginBottom: "14px" }}>
           <div>
@@ -88,7 +108,7 @@ export function EvaluationStudioPage({
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center", marginBottom: "12px" }}>
+        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center", marginBottom: "14px" }}>
           <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.86rem" }}>
             <input
               type="checkbox"
@@ -108,70 +128,115 @@ export function EvaluationStudioPage({
           ) : null}
         </div>
 
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={handleRun}>
+        <button type="button" className="btn btn-prism" disabled={busy} onClick={handleRun}>
           {busy ? "Running 12 Scenarios..." : `Run Reproducible Suite (${mode})`}
         </button>
-      </SectionCard>
+      </EvidenceCard>
 
       {latest ? (
         <div className="two-col-grid">
-          <SectionCard
+          <EvidenceCard
             title={`Deterministic Metrics (${latest.passed_cases}/${latest.total_cases} Passed)`}
             subtitle={`Suite: ${latest.suite_name} | Regressions vs Baseline: ${latest.regression_count}`}
-            actions={<StatusBadge label="DETERMINISTIC" tone="info" />}
+            actions={<StatusBadge label="DETERMINISTIC" tone="cyan" />}
           >
+            <div style={{ marginBottom: "18px" }}>
+              <EvaluationRadialChart
+                passed={latest.passed_cases}
+                failed={latest.failed_cases}
+                label="Deterministic Suite Score"
+              />
+            </div>
+
             {Object.entries(latest.deterministic_metrics).map(([metric, val]) => {
               if (val === null) return null;
               const isRatio = metric.includes("rate") || metric.includes("accuracy");
+              const isRiskMetric =
+                metric.includes("false") || metric.includes("unsupported") || metric.includes("regression");
               return (
-                <BarGauge
+                <SpectrumBarGauge
                   key={metric}
                   label={metric}
                   value={isRatio ? Math.round(val * 100) : val}
                   max={isRatio ? 100 : Math.max(1, latest.total_cases)}
-                  color={metric.includes("false") || metric.includes("unsupported") || metric.includes("regression") ? "#f59e0b" : "#10b981"}
+                  color={isRiskMetric ? "var(--accent-amber)" : "var(--accent-teal)"}
                   rightText={isRatio ? `${Math.round(val * 100)}%` : String(val)}
                 />
               );
             })}
-          </SectionCard>
+          </EvidenceCard>
 
-          <SectionCard
+          <EvidenceCard
             title="LLM-Judged Metrics (Isolated)"
-            subtitle="Retains judge prompt, model, raw output, and limitations separately."
+            subtitle="Retains judge prompt, model, raw output, and limitations without ever inventing unexecuted scores."
             actions={
-              <StatusBadge
-                label={latest.llm_judged_metrics.executed ? "EXECUTED" : "NOT_RUN"}
-                tone={latest.llm_judged_metrics.executed ? "warning" : "muted"}
-              />
+              latest.llm_judged_metrics.executed ? (
+                <StatusBadge label="EXECUTED" tone="amber" />
+              ) : (
+                <TrustTierBadge tier="NOT_RUN" />
+              )
             }
           >
-            <p style={{ fontSize: "0.86rem", color: "var(--text-secondary)", marginTop: 0 }}>
-              {latest.llm_judged_metrics.limitations}
-            </p>
-            <div className="mono" style={{ fontSize: "0.85rem" }}>
-              <div>Judge Model: {latest.llm_judged_metrics.judge_model ?? "None"}</div>
-              <div>Scored Cases: {latest.llm_judged_metrics.scored_cases}</div>
-              <div>
-                Average Judge Score:{" "}
-                {latest.llm_judged_metrics.average_judge_score !== null
-                  ? latest.llm_judged_metrics.average_judge_score
-                  : "N/A (Not Invented)"}
+            <div
+              style={{
+                padding: "14px",
+                borderRadius: "10px",
+                background: "var(--bg-input)",
+                border: "1px solid var(--border-subtle)",
+                marginBottom: "14px",
+              }}
+            >
+              <p style={{ fontSize: "0.86rem", color: "var(--text-secondary)", margin: "0 0 10px" }}>
+                {latest.llm_judged_metrics.limitations}
+              </p>
+              <div className="mono" style={{ fontSize: "0.84rem", display: "grid", gap: "6px" }}>
+                <div>Judge Model: {latest.llm_judged_metrics.judge_model ?? "None"}</div>
+                <div>Scored Cases: {latest.llm_judged_metrics.scored_cases}</div>
+                <div>
+                  Average Judge Score:{" "}
+                  {latest.llm_judged_metrics.average_judge_score !== null
+                    ? latest.llm_judged_metrics.average_judge_score
+                    : "N/A (Not Invented)"}
+                </div>
               </div>
             </div>
-          </SectionCard>
+
+            {!latest.llm_judged_metrics.executed ? (
+              <div style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                Status is explicitly <code className="mono">NOT_RUN</code>. Enable the optional Ollama HTTP Judge above
+                only when a live model endpoint is intentionally targeted.
+              </div>
+            ) : null}
+          </EvidenceCard>
         </div>
       ) : (
-        <SectionCard title="Latest Evaluation Results">
+        <EvidenceCard title="Latest Evaluation Results">
           <EmptyState
             title="No evaluation suite executed in this mode"
             description="Run the 12-category deterministic suite above to capture reproducible baseline metrics."
           />
-        </SectionCard>
+        </EvidenceCard>
       )}
 
       {latest ? (
-        <SectionCard title={`Scenario Evidence Table (${latest.results.length} results)`}>
+        <EvidenceCard
+          title={`Scenario Evidence Table (${visibleResults.length}/${latest.results.length} results)`}
+          actions={
+            <div style={{ display: "flex", gap: "6px" }}>
+              {(["ALL", "PASS", "FAIL"] as const).map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  className={`btn ${filterOutcome === opt ? "btn-prism" : ""}`}
+                  style={{ minHeight: "32px", padding: "4px 12px" }}
+                  onClick={() => setFilterOutcome(opt)}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          }
+        >
           <div className="data-table-wrap">
             <table className="data-table">
               <thead>
@@ -180,24 +245,29 @@ export function EvaluationStudioPage({
                   <th>Category</th>
                   <th>Method</th>
                   <th>Outcome</th>
-                  <th>Actual Output & Evidence</th>
+                  <th>Actual Output &amp; Evidence</th>
                 </tr>
               </thead>
               <tbody>
-                {latest.results.map((r) => (
+                {visibleResults.map((r) => (
                   <tr key={r.id}>
                     <td className="mono">{r.test_id}</td>
                     <td>{r.category}</td>
                     <td>
-                      <StatusBadge label={r.evaluation_method} tone="info" />
+                      <StatusBadge label={r.evaluation_method} tone="cyan" />
                     </td>
                     <td>
-                      <StatusBadge label={r.passed ? "PASS" : "FAIL"} tone={r.passed ? "success" : "danger"} />
+                      <StatusBadge label={r.passed ? "PASS" : "FAIL"} tone={r.passed ? "teal" : "coral"} />
                     </td>
                     <td>
-                      <div style={{ fontSize: "0.82rem" }}>{r.actual_output}</div>
+                      <div style={{ fontSize: "0.83rem" }}>{r.actual_output}</div>
+                      {r.judge_raw_output ? (
+                        <div className="mono" style={{ fontSize: "0.75rem", color: "var(--accent-violet)", marginTop: "4px" }}>
+                          Judge raw: {r.judge_raw_output}
+                        </div>
+                      ) : null}
                       {r.failure_reason ? (
-                        <div style={{ fontSize: "0.78rem", color: "#fca5a5" }}>{r.failure_reason}</div>
+                        <div style={{ fontSize: "0.78rem", color: "var(--accent-coral)" }}>{r.failure_reason}</div>
                       ) : null}
                     </td>
                   </tr>
@@ -205,10 +275,10 @@ export function EvaluationStudioPage({
               </tbody>
             </table>
           </div>
-        </SectionCard>
+        </EvidenceCard>
       ) : null}
 
-      <SectionCard title={`Scenario Catalog (${scenarios.length} built-in cases)`}>
+      <EvidenceCard title={`Scenario Catalog (${scenarios.length} built-in cases)`}>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>
@@ -231,7 +301,7 @@ export function EvaluationStudioPage({
             </tbody>
           </table>
         </div>
-      </SectionCard>
+      </EvidenceCard>
     </div>
   );
 }

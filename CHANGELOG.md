@@ -2,6 +2,15 @@
 
 All notable changes to **MSA Agent Reliability Lab** are documented in this file.
 
+## [0.2.0] - 2026-12-08
+### Changed
+- **Prism Observatory Visual Transformation:** Replaced `StitchUi.tsx` and `stitch.css` with [prism-tokens.css](frontend/src/styles/prism-tokens.css), [ObservatoryUi.tsx](frontend/src/components/ObservatoryUi.tsx), [PrismCoreCanvas.tsx](frontend/src/components/PrismCoreCanvas.tsx), and [PrismHeroObservatory.tsx](frontend/src/components/PrismHeroObservatory.tsx).
+- **8-View Dashboard Upgrade:** Redesigned [AppShell.tsx](frontend/src/components/AppShell.tsx) (`Ctrl+K` Quick Navigation Command Palette, collapsible grouped sidebar, mobile drawer + backdrop, skip-link, Light/Dark themes) and all 8 functional pages (`Overview`, `Feasibility Lab`, `Loop Monitor` step timeline, `Instruction Vault`, `Evaluation Studio`, `Execution History`, `Evidence Center`, `Settings`).
+- **Selective Motion & Lazy 3D:** Added `motion` (`MIT`) animations inside `<MotionConfig reducedMotion="user">` and lazy-loaded Three.js (`MIT`) prism core with automatic `prefers-reduced-motion` CSS 3D cube fallback and `ResizeObserver` responsiveness.
+
+### Added
+- **UI/UX Audit, Verification & Evidence Pack:** Added [UI_UX_BASELINE_AUDIT.md](docs/UI_UX_BASELINE_AUDIT.md), [UI_UX_RESEARCH_AND_DECISIONS.md](docs/UI_UX_RESEARCH_AND_DECISIONS.md), [UI_UX_IMPLEMENTATION.md](docs/UI_UX_IMPLEMENTATION.md), [UI_UX_VERIFICATION_REPORT.md](docs/UI_UX_VERIFICATION_REPORT.md), [UI_UX_SCORECARD.md](docs/UI_UX_SCORECARD.md), [run_uiux_verification.py](scripts/run_uiux_verification.py), and 17 Chromium verification screenshots in `evidence/ui-ux/`.
+
 ## [0.1.0] - 2026-12-08
 ### Added
 - **Repository & Governance:** Added `AGENTS.md`, `README.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `.env.example`, `pyproject.toml`, and complete `docs/` specifications.

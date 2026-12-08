@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Activity,
-  Archive,
-  CheckCircle2,
-  FlaskConical,
-  History,
-  LayoutDashboard,
-  Lock,
-  Settings as SettingsIcon,
-} from "lucide-react";
-import { StatusBadge } from "./components/StitchUi";
+import { AppShell } from "./components/AppShell";
+import { ErrorState, ToastBanner } from "./components/ObservatoryUi";
 import { EvaluationStudioPage } from "./pages/EvaluationStudioPage";
 import { EvidenceCenterPage } from "./pages/EvidenceCenterPage";
 import { ExecutionHistoryPage } from "./pages/ExecutionHistoryPage";
@@ -36,22 +27,19 @@ import type {
   ProviderStatusResponse,
 } from "./types/api";
 
-const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof LayoutDashboard }> = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "feasibility", label: "Feasibility Lab", icon: FlaskConical },
-  { id: "loops", label: "Loop Monitor", icon: Activity },
-  { id: "vault", label: "Instruction Vault", icon: Lock },
-  { id: "evaluations", label: "Evaluation Studio", icon: CheckCircle2 },
-  { id: "history", label: "Execution History", icon: History },
-  { id: "evidence", label: "Evidence Center", icon: Archive },
-  { id: "settings", label: "Settings", icon: SettingsIcon },
-];
-
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [mode, setMode] = useState<DatasetMode>("REAL");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof window !== "undefined") {
+      const saved = window.localStorage.getItem("msa-lab-theme");
+      if (saved === "light" || saved === "dark") return saved;
+    }
+    return "dark";
+  });
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [overview, setOverview] = useState<OverviewMetrics | null>(null);
@@ -65,6 +53,15 @@ export default function App() {
   const [evaluationRuns, setEvaluationRuns] = useState<EvaluationRun[]>([]);
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [providerStatus, setProviderStatus] = useState<ProviderStatusResponse | null>(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      window.localStorage.setItem("msa-lab-theme", theme);
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+  }, [theme]);
 
   const refreshAll = useCallback(async (targetMode: DatasetMode) => {
     setErrorMsg(null);
@@ -100,12 +97,15 @@ export default function App() {
     void refreshAll(mode);
   }, [mode, refreshAll]);
 
-  async function runAction(fn: () => Promise<void>) {
+  async function runAction(fn: () => Promise<void>, successNotice?: string) {
     setBusy(true);
     setErrorMsg(null);
     try {
       await fn();
       await refreshAll(mode);
+      if (successNotice) {
+        setToastMsg(successNotice);
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Operation failed.");
     } finally {
@@ -114,226 +114,179 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
-      <header className="top-navbar">
-        <div className="brand-group">
-          <div>
-            <div className="brand-title">MSA Agent Reliability Lab</div>
-            <div className="brand-subtitle">Don&apos;t Trust AI Promises. Measure AI Behaviour.</div>
-          </div>
-          <StatusBadge label={mode === "DEMO" ? "DEMO DATASET" : "REAL DATASET"} tone={mode === "DEMO" ? "warning" : "info"} />
-        </div>
+    <AppShell
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      mode={mode}
+      onChangeMode={setMode}
+      theme={theme}
+      onToggleTheme={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+      health={health}
+      busy={busy}
+      onSeedDemo={() =>
+        runAction(async () => {
+          await labApi.seedDemo(false);
+        }, "Isolated DEMO dataset populated.")
+      }
+    >
+      <ToastBanner message={toastMsg} onDismiss={() => setToastMsg(null)} />
+      {errorMsg ? <ErrorState message={errorMsg} onRetry={() => void refreshAll(mode)} /> : null}
 
-        <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-          <button
-            type="button"
-            className={`btn ${mode === "REAL" ? "btn-primary" : ""}`}
-            onClick={() => setMode("REAL")}
-          >
-            REAL
-          </button>
-          <button
-            type="button"
-            className={`btn ${mode === "DEMO" ? "btn-primary" : ""}`}
-            onClick={() => setMode("DEMO")}
-          >
-            DEMO
-          </button>
-        </div>
-      </header>
+      {activeTab === "overview" ? (
+        <OverviewPage
+          mode={mode}
+          overview={overview}
+          health={health}
+          busy={busy}
+          onNavigate={setActiveTab}
+          onSeedDemo={() =>
+            runAction(async () => {
+              await labApi.seedDemo(false);
+            }, "Isolated DEMO dataset populated.")
+          }
+        />
+      ) : null}
 
-      <nav className="sidebar" aria-label="Primary Navigation">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={`nav-item ${isActive ? "active" : ""}`}
-              aria-current={isActive ? "page" : undefined}
-              onClick={() => setActiveTab(item.id)}
-            >
-              <Icon size={17} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {activeTab === "feasibility" ? (
+        <FeasibilityPage
+          mode={mode}
+          assessments={assessments}
+          busy={busy}
+          onAssess={(payload) =>
+            runAction(async () => {
+              await labApi.assessFeasibility(payload);
+            }, "Feasibility assessment recorded.")
+          }
+        />
+      ) : null}
 
-      <main className="main-content">
-        {mode === "DEMO" ? (
-          <div className="demo-banner" role="status">
-            <span>
-              <strong>DEMO MODE ACTIVE:</strong> Displaying isolated sample records for offline demonstration. REAL evaluation records remain strictly separated.
-            </span>
-            <button
-              type="button"
-              className="btn"
-              disabled={busy}
-              onClick={() => runAction(async () => { await labApi.seedDemo(false); })}
-            >
-              Populate / Refresh Demo Data
-            </button>
-          </div>
-        ) : null}
+      {activeTab === "loops" ? (
+        <LoopMonitorPage
+          mode={mode}
+          runs={executionRuns}
+          busy={busy}
+          onEvaluateTrace={(payload) =>
+            runAction(async () => {
+              await labApi.evaluateTrace(payload);
+            }, "Execution trace evaluated.")
+          }
+          onApprovalDecision={(runId, approved, note) =>
+            runAction(async () => {
+              await labApi.decideHumanApproval(runId, approved, "Md Sadique Amin", note);
+            }, approved ? "Recovery approved." : "Recovery rejected.")
+          }
+        />
+      ) : null}
 
-        {errorMsg ? (
-          <div className="error-banner" role="alert">
-            <strong>Error:</strong> {errorMsg}
-          </div>
-        ) : null}
+      {activeTab === "vault" ? (
+        <InstructionVaultPage
+          mode={mode}
+          instructions={instructions}
+          conflicts={conflicts}
+          resolution={resolution}
+          selectedVersions={selectedVersions}
+          busy={busy}
+          onCreate={(payload) =>
+            runAction(async () => {
+              await labApi.createInstruction(payload);
+            }, "Instruction saved with immutable version v1.")
+          }
+          onApprove={(id) =>
+            runAction(async () => {
+              await labApi.approveInstruction(id, "Md Sadique Amin");
+            }, "Instruction approved.")
+          }
+          onDisable={(id) =>
+            runAction(async () => {
+              await labApi.disableInstruction(id, "Md Sadique Amin", "Disabled via Instruction Vault UI");
+            }, "Instruction disabled cleanly (history preserved).")
+          }
+          onRestore={(id, versionNumber) =>
+            runAction(async () => {
+              await labApi.restoreInstruction(id, versionNumber, "Md Sadique Amin");
+            }, `Restored from version v${versionNumber}.`)
+          }
+          onResolveConflict={(conflictId, winningId) =>
+            runAction(async () => {
+              await labApi.resolveConflict(
+                conflictId,
+                winningId,
+                "Md Sadique Amin",
+                "Resolved explicitly via Instruction Vault UI"
+              );
+            }, "Conflict resolved explicitly.")
+          }
+          onInspectVersions={async (id) => {
+            const vers = await labApi.getInstructionVersions(id);
+            setSelectedVersions(vers);
+          }}
+        />
+      ) : null}
 
-        {activeTab === "overview" ? (
-          <OverviewPage
-            mode={mode}
-            overview={overview}
-            health={health}
-            busy={busy}
-            onNavigate={setActiveTab}
-            onSeedDemo={() => runAction(async () => { await labApi.seedDemo(false); })}
-          />
-        ) : null}
+      {activeTab === "evaluations" ? (
+        <EvaluationStudioPage
+          mode={mode}
+          scenarios={scenarios}
+          evalRuns={evaluationRuns}
+          busy={busy}
+          onRunSuite={(payload) =>
+            runAction(async () => {
+              await labApi.runEvaluations(payload);
+            }, "12-category evaluation suite completed.")
+          }
+        />
+      ) : null}
 
-        {activeTab === "feasibility" ? (
-          <FeasibilityPage
-            mode={mode}
-            assessments={assessments}
-            busy={busy}
-            onAssess={(payload) =>
-              runAction(async () => {
-                await labApi.assessFeasibility(payload);
-              })
-            }
-          />
-        ) : null}
+      {activeTab === "history" ? (
+        <ExecutionHistoryPage
+          assessments={assessments}
+          executionRuns={executionRuns}
+          evaluationRuns={evaluationRuns}
+        />
+      ) : null}
 
-        {activeTab === "loops" ? (
-          <LoopMonitorPage
-            mode={mode}
-            runs={executionRuns}
-            busy={busy}
-            onEvaluateTrace={(payload) =>
-              runAction(async () => {
-                await labApi.evaluateTrace(payload);
-              })
-            }
-            onApprovalDecision={(runId, approved, note) =>
-              runAction(async () => {
-                await labApi.decideHumanApproval(runId, approved, "Md Sadique Amin", note);
-              })
-            }
-          />
-        ) : null}
+      {activeTab === "evidence" ? (
+        <EvidenceCenterPage
+          mode={mode}
+          auditEvents={auditEvents}
+          busy={busy}
+          onPurge={(phrase) =>
+            runAction(async () => {
+              await labApi.purgeDataset(mode, "Md Sadique Amin", phrase);
+            }, `Purged ${mode} records cleanly.`)
+          }
+        />
+      ) : null}
 
-        {activeTab === "vault" ? (
-          <InstructionVaultPage
-            mode={mode}
-            instructions={instructions}
-            conflicts={conflicts}
-            resolution={resolution}
-            selectedVersions={selectedVersions}
-            busy={busy}
-            onCreate={(payload) =>
-              runAction(async () => {
-                await labApi.createInstruction(payload);
-              })
-            }
-            onApprove={(id) =>
-              runAction(async () => {
-                await labApi.approveInstruction(id, "Md Sadique Amin");
-              })
-            }
-            onDisable={(id) =>
-              runAction(async () => {
-                await labApi.disableInstruction(id, "Md Sadique Amin", "Disabled via Instruction Vault UI");
-              })
-            }
-            onRestore={(id, versionNumber) =>
-              runAction(async () => {
-                await labApi.restoreInstruction(id, versionNumber, "Md Sadique Amin");
-              })
-            }
-            onResolveConflict={(conflictId, winningId) =>
-              runAction(async () => {
-                await labApi.resolveConflict(
-                  conflictId,
-                  winningId,
-                  "Md Sadique Amin",
-                  "Resolved explicitly via Instruction Vault UI"
-                );
-              })
-            }
-            onInspectVersions={async (id) => {
-              const vers = await labApi.getInstructionVersions(id);
-              setSelectedVersions(vers);
-            }}
-          />
-        ) : null}
-
-        {activeTab === "evaluations" ? (
-          <EvaluationStudioPage
-            mode={mode}
-            scenarios={scenarios}
-            evalRuns={evaluationRuns}
-            busy={busy}
-            onRunSuite={(payload) =>
-              runAction(async () => {
-                await labApi.runEvaluations(payload);
-              })
-            }
-          />
-        ) : null}
-
-        {activeTab === "history" ? (
-          <ExecutionHistoryPage
-            assessments={assessments}
-            executionRuns={executionRuns}
-            evaluationRuns={evaluationRuns}
-          />
-        ) : null}
-
-        {activeTab === "evidence" ? (
-          <EvidenceCenterPage
-            mode={mode}
-            auditEvents={auditEvents}
-            busy={busy}
-            onPurge={(phrase) =>
-              runAction(async () => {
-                await labApi.purgeDataset(mode, "Md Sadique Amin", phrase);
-              })
-            }
-          />
-        ) : null}
-
-        {activeTab === "settings" ? (
-          <SettingsPage
-            mode={mode}
-            onChangeMode={setMode}
-            health={health}
-            providerStatus={providerStatus}
-            busy={busy}
-            onProbeOllama={() =>
-              runAction(async () => {
-                const status = await labApi.getProviderStatus(true);
-                setProviderStatus(status);
-              })
-            }
-            onSeedDemo={() =>
-              runAction(async () => {
-                setMode("DEMO");
-                await labApi.seedDemo(false);
-              })
-            }
-            onResetDemo={() =>
-              runAction(async () => {
-                setMode("DEMO");
-                await labApi.seedDemo(true);
-              })
-            }
-          />
-        ) : null}
-      </main>
-    </div>
+      {activeTab === "settings" ? (
+        <SettingsPage
+          mode={mode}
+          onChangeMode={setMode}
+          theme={theme}
+          onToggleTheme={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+          health={health}
+          providerStatus={providerStatus}
+          busy={busy}
+          onProbeOllama={() =>
+            runAction(async () => {
+              const status = await labApi.getProviderStatus(true);
+              setProviderStatus(status);
+            }, "Ollama endpoint probed.")
+          }
+          onSeedDemo={() =>
+            runAction(async () => {
+              setMode("DEMO");
+              await labApi.seedDemo(false);
+            }, "Demo dataset seeded.")
+          }
+          onResetDemo={() =>
+            runAction(async () => {
+              setMode("DEMO");
+              await labApi.seedDemo(true);
+            }, "Demo dataset reset.")
+          }
+        />
+      ) : null}
+    </AppShell>
   );
 }

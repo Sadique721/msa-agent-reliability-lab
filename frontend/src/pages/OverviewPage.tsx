@@ -1,4 +1,16 @@
-import { BarGauge, EmptyState, SectionCard, StatCard, StatusBadge, toneForDecision } from "../components/StitchUi";
+import {
+  EmptyState,
+  EvidenceCard,
+  EvaluationRadialChart,
+  LoadingState,
+  MetricCard,
+  PageHeader,
+  SpectrumBarGauge,
+  StatusBadge,
+  TrustTierBadge,
+  toneForStatus,
+} from "../components/ObservatoryUi";
+import { PrismHeroObservatory } from "../components/PrismHeroObservatory";
 import type { DatasetMode, HealthStatus, NavTab, OverviewMetrics } from "../types/api";
 
 export function OverviewPage({
@@ -18,9 +30,14 @@ export function OverviewPage({
 }) {
   if (!overview) {
     return (
-      <SectionCard title="Overview" subtitle="Loading live application telemetry...">
-        <EmptyState title="Awaiting API response" description="Ensure the FastAPI backend is running." />
-      </SectionCard>
+      <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+        <PageHeader
+          section="Overview"
+          title="Reliability Control Observatory"
+          subtitle="Loading verified metrics from SQLite persistence..."
+        />
+        <LoadingState />
+      </div>
     );
   }
 
@@ -37,54 +54,77 @@ export function OverviewPage({
     overview.total_instructions > 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <PageHeader
+        section="Overview"
+        title="Reliability Control Observatory"
+        subtitle="Real-time deterministic telemetry across Feasibility, Loops, Persistent Instructions, and Benchmarks."
+        actions={<TrustTierBadge tier={mode === "DEMO" ? "DEMO_ONLY" : hasAnyData ? "VERIFIED" : "NOT_RUN"} />}
+      />
+
+      <PrismHeroObservatory
+        mode={mode}
+        overview={overview}
+        onPrimaryAction={() =>
+          mode === "DEMO" && overview.total_evaluation_runs === 0
+            ? onSeedDemo()
+            : onNavigate("evaluations")
+        }
+      />
+
       <div className="stat-grid">
-        <StatCard
+        <MetricCard
           title="Evaluation Runs"
           value={overview.total_evaluation_runs}
           badge={mode}
-          tone={mode === "DEMO" ? "warning" : "info"}
+          tone={mode === "DEMO" ? "amber" : "violet"}
           subtitle="Reproducible benchmark executions"
+          accentGradient="linear-gradient(90deg, var(--accent-violet), var(--accent-cyan))"
         />
-        <StatCard
+        <MetricCard
           title="Passed Tests"
           value={overview.passed_tests}
           badge={totalTests > 0 ? `${Math.round((overview.passed_tests / totalTests) * 100)}%` : "EMPTY"}
-          tone={overview.passed_tests > 0 ? "success" : "muted"}
+          tone={overview.passed_tests > 0 ? "teal" : "muted"}
           subtitle={`Failed tests: ${overview.failed_tests}`}
+          accentGradient="linear-gradient(90deg, var(--accent-teal), var(--accent-cyan))"
         />
-        <StatCard
+        <MetricCard
           title="Instruction Adherence"
           value={adherenceLabel}
           badge={overview.open_instruction_conflicts > 0 ? `${overview.open_instruction_conflicts} CONFLICTS` : "DETERMINISTIC"}
-          tone={overview.open_instruction_conflicts > 0 ? "danger" : "info"}
+          tone={overview.open_instruction_conflicts > 0 ? "coral" : "violet"}
           subtitle={`${overview.active_instructions} active / ${overview.supplied_to_model_instructions} supplied`}
+          accentGradient="linear-gradient(90deg, var(--accent-violet), var(--accent-coral))"
         />
-        <StatCard
+        <MetricCard
           title="Detected Loops"
           value={overview.detected_loops}
           badge={`RECOVERY: ${overview.recovery_attempts}`}
-          tone={overview.detected_loops > 0 ? "warning" : "success"}
+          tone={overview.detected_loops > 0 ? "amber" : "teal"}
           subtitle={`Unverified completion claims: ${overview.unverified_completion_claims}`}
+          accentGradient="linear-gradient(90deg, var(--accent-amber), var(--accent-coral))"
         />
-        <StatCard
+        <MetricCard
           title="Recent Regressions"
           value={overview.recent_regressions}
           badge={overview.recent_regressions === 0 ? "STABLE" : "REGRESSED"}
-          tone={overview.recent_regressions === 0 ? "success" : "danger"}
+          tone={overview.recent_regressions === 0 ? "teal" : "coral"}
           subtitle={`Active model: ${overview.active_model}`}
+          accentGradient="linear-gradient(90deg, var(--accent-cyan), var(--accent-teal))"
         />
-        <StatCard
+        <MetricCard
           title="System Health"
           value={(health?.status ?? overview.system_health).toUpperCase()}
           badge={`MIGRATIONS: ${health?.applied_migrations_count ?? "?"}`}
-          tone="success"
-          subtitle={`Ollama target: ${overview.configured_ollama_url}`}
+          tone="teal"
+          subtitle={`Target: ${overview.configured_ollama_url}`}
+          accentGradient="linear-gradient(90deg, var(--accent-teal), var(--accent-violet))"
         />
       </div>
 
       {!hasAnyData ? (
-        <SectionCard
+        <EvidenceCard
           title={mode === "DEMO" ? "Empty Demo Workspace" : "Empty Real Evaluation Workspace"}
           subtitle="All displayed metrics strictly reflect persisted SQLite records—zero synthetic placeholders are injected into REAL mode."
         >
@@ -98,12 +138,12 @@ export function OverviewPage({
             action={
               <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
                 {mode === "DEMO" ? (
-                  <button type="button" className="btn btn-primary" disabled={busy} onClick={onSeedDemo}>
+                  <button type="button" className="btn btn-prism" disabled={busy} onClick={onSeedDemo}>
                     Seed Built-In Demo Dataset
                   </button>
                 ) : (
                   <>
-                    <button type="button" className="btn btn-primary" onClick={() => onNavigate("evaluations")}>
+                    <button type="button" className="btn btn-prism" onClick={() => onNavigate("evaluations")}>
                       Run 12-Category Evaluation
                     </button>
                     <button type="button" className="btn" onClick={() => onNavigate("feasibility")}>
@@ -114,49 +154,50 @@ export function OverviewPage({
               </div>
             }
           />
-        </SectionCard>
+        </EvidenceCard>
       ) : (
         <div className="two-col-grid">
-          <SectionCard
+          <EvidenceCard
             title="Test & Loop Telemetry Distribution"
             subtitle={`Calculated directly from ${mode} database rows`}
+            actions={<StatusBadge label="LIVE SQLITE" tone="cyan" />}
           >
-            <BarGauge
-              label="Passed Benchmark Assertions"
-              value={overview.passed_tests}
-              max={Math.max(1, totalTests)}
-              color="#10b981"
-            />
-            <BarGauge
-              label="Failed Benchmark Assertions"
-              value={overview.failed_tests}
-              max={Math.max(1, totalTests)}
-              color="#ef4444"
-            />
-            <BarGauge
+            <div style={{ marginBottom: "18px" }}>
+              <EvaluationRadialChart
+                passed={overview.passed_tests}
+                failed={overview.failed_tests}
+                label="Deterministic Benchmark Health"
+              />
+            </div>
+            <SpectrumBarGauge
               label="Monitored Runs Halted by Loop Guard"
               value={overview.detected_loops}
               max={Math.max(1, overview.total_execution_runs)}
-              color="#f59e0b"
+              color="var(--accent-amber)"
             />
-            <BarGauge
+            <SpectrumBarGauge
               label="Instructions Verified as Supplied to Model"
               value={overview.supplied_to_model_instructions}
               max={Math.max(1, overview.total_instructions)}
-              color="#38bdf8"
+              color="var(--accent-cyan)"
             />
-          </SectionCard>
+          </EvidenceCard>
 
-          <SectionCard
+          <EvidenceCard
             title="Feasibility Decisions Breakdown"
             subtitle={`Total assessments in ${mode}: ${overview.total_feasibility_assessments}`}
+            actions={
+              <button type="button" className="btn btn-ghost" onClick={() => onNavigate("feasibility")}>
+                Assess Idea
+              </button>
+            }
           >
             {Object.keys(overview.feasibility_decisions).length === 0 ? (
               <EmptyState
                 title="No feasibility runs yet"
                 description="Use Feasibility Lab to test impossible, risky, underspecified, or valid requirements."
                 action={
-                  <button type="button" className="btn btn-primary" onClick={() => onNavigate("feasibility")}>
+                  <button type="button" className="btn btn-prism" onClick={() => onNavigate("feasibility")}>
                     Test a Requirement
                   </button>
                 }
@@ -170,21 +211,23 @@ export function OverviewPage({
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      padding: "8px 12px",
-                      borderRadius: "8px",
-                      background: "rgba(11, 15, 25, 0.55)",
+                      gap: "8px",
+                      flexWrap: "wrap",
+                      padding: "10px 14px",
+                      borderRadius: "10px",
+                      background: "var(--bg-input)",
                       border: "1px solid var(--border-subtle)",
                     }}
                   >
-                    <StatusBadge label={decision} tone={toneForDecision(decision)} />
-                    <span className="mono" style={{ fontWeight: 600 }}>
+                    <StatusBadge label={decision} tone={toneForStatus(decision)} />
+                    <span className="mono" style={{ fontWeight: 700, fontSize: "1rem" }}>
                       {count}
                     </span>
                   </div>
                 ))}
               </div>
             )}
-          </SectionCard>
+          </EvidenceCard>
         </div>
       )}
     </div>

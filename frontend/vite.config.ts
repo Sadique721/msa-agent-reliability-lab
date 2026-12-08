@@ -16,6 +16,16 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "three-core": ["three"],
+          "motion-core": ["motion"],
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: "jsdom",

@@ -28,3 +28,7 @@
 - **Decision:** Record the exact observed `codex review` CLI failures (`401 invalid_refresh_token` and `Model provider omniroute not found`) inside `evidence/codex/` and label Antigravity work accurately rather than simulating Codex output.
 - **Rationale:** Upholds Rule 2 (No False Promises), Rule 8 (Evidence Before Success), and Rule 9 (Honest Uncertainty).
 
+## ADR-008: Prism Observatory System Using Lazy `three` + `motion` Over Google Stitch Boilerplate
+- **Decision:** Replace the generic blue Stitch wrapper (`StitchUi.tsx`, `stitch.css`) with a bespoke **Prism Observatory** design system (`prism-tokens.css`, `ObservatoryUi.tsx`), orchestrated with `motion` (`MIT`) and a lazy-loaded `three` (`MIT`) octahedron scene (`PrismCoreCanvas.tsx`) with a pure CSS 3D fallback.
+- **Rationale:** Real GitHub research showed `DavidHDev/react-bits` carries `MIT + Commons Clause v1.0`, `greensock/GSAP` is non-MIT, and `@react-three/fiber@9.8.1` requires React 19 (`react@18.3.1` installed). Using `three` + `motion` preserves MIT licensing, React 18 compatibility, manual chunk splitting (`three-core` lazy chunk), and `prefers-reduced-motion` safety. Google Stitch MCP remains strictly a secondary audit helper (`Rule 3F`).
+
